@@ -1,0 +1,2884 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Rekapitulasi Usulan SSH / SBU SIPD-RI 2027 - Kabupaten Pangandaran</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- FontAwesome 6 CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+  <!-- SheetJS (xlsx) -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            pemda: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              600: '#1d4ed8',
+              700: '#1e40af',
+              800: '#1e3a8a',
+              900: '#0f2557',
+              950: '#091636',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Print Styling for Landscape Report */
+    .print-table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 10px;
+    }
+    .print-table th,
+    .print-table td {
+      border: 1px solid #334155;
+      padding: 5px 6px;
+      vertical-align: top;
+    }
+    .print-table th {
+      background-color: #e2e8f0;
+      font-weight: 700;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    @media print {
+      @page {
+        size: landscape;
+        margin: 10mm;
+      }
+      body {
+        background: #ffffff !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #print-report-container {
+        display: block !important;
+      }
+      body.print-mode-surat #print-report-container {
+        display: none !important;
+      }
+      body.print-mode-surat #print-surat-container {
+        display: block !important;
+      }
+      .print-table th {
+        background-color: #e2e8f0 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+
+    /* Formal A4 Letter Paper */
+    .paper-a4-surat {
+      width: 210mm;
+      min-height: 280mm;
+      padding: 18mm 22mm;
+      margin: 0 auto;
+      background: #ffffff;
+      font-family: 'Times New Roman', Times, Georgia, serif;
+      font-size: 12pt;
+      line-height: 1.5;
+      color: #000000;
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.15);
+    }
+  </style>
+  <style id="dynamic-print-style"></style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row">
+
+  <!-- ==================== SIDEBAR NAVIGATION ==================== -->
+  <aside class="no-print bg-pemda-950 text-white w-full lg:w-72 lg:min-h-screen flex-shrink-0 flex flex-col shadow-xl z-30">
+    <!-- Brand -->
+    <div class="p-5 border-b border-white/10 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-blue-500/20 border border-blue-400/30 flex items-center justify-center">
+          <i data-lucide="shield-check" class="w-5 h-5 text-blue-300"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-sm tracking-wide leading-tight">ADMIN SSH KABUPATEN</h1>
+          <p class="text-[11px] text-blue-200/75">Disdikpora Pangandaran • 2027</p>
+        </div>
+      </div>
+      <button id="mobile-menu-btn" class="lg:hidden p-2 rounded-lg hover:bg-white/10" aria-label="Menu">
+        <i data-lucide="menu" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <!-- Menu Links -->
+    <nav id="sidebar-nav" class="hidden lg:flex flex-col gap-1.5 p-4 flex-1">
+      <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition text-left">
+        <i data-lucide="layout-dashboard" class="w-4 h-4 flex-shrink-0"></i>
+        <span>Dashboard Ringkasan</span>
+      </button>
+
+      <button onclick="switchTab('input-usulan')" data-tab="input-usulan" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition text-left">
+        <i class="fa-solid fa-file-circle-plus w-4 text-center flex-shrink-0"></i>
+        <span class="flex-1">Input Usulan Sekolah</span>
+        <span class="px-2 py-0.5 text-[10px] rounded-full bg-emerald-500/30 text-emerald-100 font-bold">Form Input</span>
+      </button>
+
+      <button onclick="switchTab('master')" data-tab="master" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition text-left">
+        <i data-lucide="list-checks" class="w-4 h-4 flex-shrink-0"></i>
+        <span class="flex-1">Master Rekap & Verifikasi</span>
+        <span id="badge-master-count" class="px-2 py-0.5 text-xs rounded-full bg-blue-500/30 text-blue-100 font-semibold">0</span>
+      </button>
+
+      <button onclick="switchTab('import')" data-tab="import" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition text-left">
+        <i data-lucide="file-up" class="w-4 h-4 flex-shrink-0"></i>
+        <span>Import Excel Sekolah</span>
+      </button>
+
+      <button onclick="switchTab('sekolah')" data-tab="sekolah" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition text-left">
+        <i data-lucide="school" class="w-4 h-4 flex-shrink-0"></i>
+        <span class="flex-1">Data 344 Sekolah & Surat</span>
+        <span id="badge-sekolah-count" class="px-2 py-0.5 text-xs rounded-full bg-emerald-500/30 text-emerald-100 font-semibold">344</span>
+      </button>
+
+      <button onclick="switchTab('ekspor')" data-tab="ekspor" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition text-left">
+        <i data-lucide="file-spreadsheet" class="w-4 h-4 flex-shrink-0"></i>
+        <span>Ekspor & Cetak Laporan</span>
+      </button>
+    </nav>
+
+    <!-- Cloud Sync Status -->
+    <div class="hidden lg:block p-4 border-t border-white/10 text-xs">
+      <div class="flex items-center gap-2 mb-1.5">
+        <span id="sync-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+        <span id="sync-text" class="text-blue-100 font-medium">Menghubungkan Database...</span>
+      </div>
+      <p class="text-[11px] text-blue-200/60">Master 344 Sekolah (288 SD, 56 SMP)</p>
+    </div>
+  </aside>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main class="no-print flex-1 flex flex-col min-w-0">
+    <!-- Top Header -->
+    <header class="bg-white border-b border-slate-200 px-5 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-20">
+      <div>
+        <h2 id="header-title" class="text-lg font-bold text-slate-800">Dashboard Ringkasan</h2>
+        <p id="header-subtitle" class="text-xs text-slate-500">Rekapitulasi real-time Usulan SSH / SBU seluruh sekolah Kabupaten Pangandaran.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="header-sync-pill" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold border border-slate-200">
+          <span id="header-sync-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          <span id="header-sync-label">Menghubungkan...</span>
+        </span>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-pemda-50 text-pemda-800 text-xs font-bold border border-pemda-100">
+          <i class="fa-solid fa-boxes-stacked text-[11px]"></i>
+          <span id="header-total-usulan">0 Usulan</span>
+        </span>
+        <button onclick="switchTab('input-usulan')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition">
+          <i class="fa-solid fa-file-circle-plus"></i>
+          <span>Input Usulan</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Content Area -->
+    <div class="p-4 sm:p-6 lg:p-8 flex-1">
+
+      <!-- ================================================================= -->
+      <!-- TAB 1: DASHBOARD RINGKASAN                                        -->
+      <!-- ================================================================= -->
+      <section id="tab-dashboard" class="tab-section space-y-6">
+        <!-- Action Banner -->
+        <div class="bg-gradient-to-r from-pemda-900 to-pemda-700 rounded-2xl p-5 sm:p-6 text-white shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-white/15 text-[11px] font-semibold tracking-wider uppercase mb-2">SIPD-RI 2027 • Disdikpora Kabupaten Pangandaran</span>
+            <h3 class="text-xl font-bold">Monitoring & Rekapitulasi SSH / SBU</h3>
+            <p class="text-xs sm:text-sm text-blue-100/90 mt-1">Terintegrasi dengan Master Data 344 Sekolah (288 SD & 56 SMP) di 10 Kecamatan.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="confirmLoadSampleData()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-pemda-900 hover:bg-blue-50 text-xs font-bold shadow-sm transition">
+              <i data-lucide="database" class="w-4 h-4"></i>
+              <span>Muat Data Contoh (3 Sekolah)</span>
+            </button>
+            <button onclick="switchTab('import')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-500/30 hover:bg-blue-500/40 border border-white/25 text-white text-xs font-semibold transition">
+              <i data-lucide="file-up" class="w-4 h-4"></i>
+              <span>Import Excel</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 5 KPI Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4">
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold text-slate-500">Total Sekolah Terdaftar</span>
+              <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center"><i data-lucide="school" class="w-4 h-4"></i></div>
+            </div>
+            <p id="kpi-total-sekolah" class="text-2xl font-extrabold text-slate-800">344</p>
+            <p id="kpi-jenjang-detail" class="text-[11px] text-slate-500 font-medium mt-1">288 SD • 56 SMP</p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold text-pemda-700">Sekolah Sudah Mengusul</span>
+              <div class="w-9 h-9 rounded-xl bg-pemda-50 text-pemda-700 flex items-center justify-center"><i data-lucide="building-2" class="w-4 h-4"></i></div>
+            </div>
+            <p id="kpi-sudah-usul" class="text-2xl font-extrabold text-pemda-800">0</p>
+            <p id="kpi-partisipasi" class="text-[11px] text-emerald-600 font-semibold mt-1">0% partisipasi</p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold text-slate-500">Total Item Usulan</span>
+              <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center"><i data-lucide="package" class="w-4 h-4"></i></div>
+            </div>
+            <p id="kpi-total-item" class="text-2xl font-extrabold text-slate-800">0</p>
+            <p id="kpi-total-hps" class="text-[11px] text-slate-500 font-medium mt-1">Total HPS: Rp 0</p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold text-emerald-700">Disetujui Kabupaten</span>
+              <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center"><i data-lucide="check-circle-2" class="w-4 h-4"></i></div>
+            </div>
+            <p id="kpi-disetujui" class="text-2xl font-extrabold text-emerald-700">0</p>
+            <p class="text-[11px] text-emerald-600/80 mt-1">Siap unggah SIPD-RI</p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold text-amber-700">Pending / Revisi / Ditolak</span>
+              <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center"><i data-lucide="clock" class="w-4 h-4"></i></div>
+            </div>
+            <p id="kpi-pending-all" class="text-2xl font-extrabold text-amber-600">0</p>
+            <p id="kpi-pending-detail" class="text-[11px] text-slate-500 mt-1">0 Pending • 0 Rev/Tolak</p>
+          </div>
+        </div>
+
+        <!-- Tabel Rekapitulasi 10 Kecamatan -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2">
+              <i data-lucide="map-pin" class="w-4 h-4 text-pemda-700"></i>
+              Rekapitulasi Partisipasi 10 Kecamatan di Kabupaten Pangandaran
+            </h3>
+            <button onclick="switchTab('sekolah')" class="text-xs font-semibold text-pemda-700 hover:underline">Lihat Semua 344 Sekolah &rarr;</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-50/70 border-b border-slate-200 text-slate-600 uppercase text-[11px]">
+                  <th class="px-4 py-3">Kecamatan</th>
+                  <th class="px-4 py-3 text-center">Total Sekolah (SD / SMP)</th>
+                  <th class="px-4 py-3 text-center">Sudah Mengusul</th>
+                  <th class="px-4 py-3 text-center">Belum Mengusul</th>
+                  <th class="px-4 py-3 min-w-[160px]">Partisipasi (%)</th>
+                  <th class="px-4 py-3 text-center">Total Item</th>
+                  <th class="px-4 py-3 text-center">Disetujui</th>
+                </tr>
+              </thead>
+              <tbody id="kecamatan-summary-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- TAB BARU: INPUT USULAN SEKOLAH (FORM MANUAL & SURAT PENGAJUAN)    -->
+      <!-- ================================================================= -->
+      <section id="tab-input-usulan" class="tab-section hidden space-y-6">
+        <!-- Bagian 1: Identitas Sekolah & Data Surat Pengajuan -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-visible">
+          <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 rounded-t-2xl flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-pemda-700 text-white text-xs flex items-center justify-center font-bold">1</span>
+              Identitas Sekolah & Data Surat Pengajuan
+            </h3>
+            <span class="text-[11px] text-slate-500">Terintegrasi Master 344 Sekolah & Database Kabupaten</span>
+          </div>
+
+          <div class="p-5 sm:p-6 space-y-5 text-xs">
+            <!-- Autocomplete Pilih Sekolah -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              <div class="space-y-3">
+                <div class="relative">
+                  <label class="block font-bold text-slate-700 mb-1">Pilih Sekolah Pengusul (NPSN / Nama Sekolah) <span class="text-rose-500">*</span></label>
+                  <div class="relative">
+                    <i class="fa-solid fa-magnifying-glass text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="inp-school-search" autocomplete="off" oninput="onInputSchoolSearch(this.value)" onfocus="onInputSchoolSearch(this.value)" placeholder="Ketik NPSN atau Nama Sekolah (SD/SMP)..." class="w-full pl-9 pr-4 py-2.5 rounded-xl border border-pemda-600/50 bg-blue-50/30 focus:bg-white focus:ring-2 focus:ring-pemda-600 outline-none font-semibold" />
+                  </div>
+                  <div id="inp-school-dropdown" class="hidden absolute left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-xl max-h-64 overflow-y-auto z-40 divide-y divide-slate-100"></div>
+                </div>
+
+                <!-- Notifikasi Jika Surat Pernah Ada di Firestore -->
+                <div id="inp-existing-surat-banner" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between gap-2">
+                  <div class="text-amber-900">
+                    <p class="font-bold"><i class="fa-solid fa-circle-info mr-1"></i> Sekolah ini sudah memiliki data surat di database.</p>
+                    <p id="inp-existing-surat-info" class="text-[11px] text-amber-800/80 mt-0.5"></p>
+                  </div>
+                  <button type="button" onclick="loadExistingSuratToInput()" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-[11px] flex-shrink-0 transition">
+                    Muat Surat Terakhir
+                  </button>
+                </div>
+
+                <!-- Identitas Sekolah Readonly -->
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-2 gap-3">
+                  <div>
+                    <span class="text-[10px] uppercase font-bold text-slate-400">NPSN</span>
+                    <p id="inp-disp-npsn" class="font-mono font-bold text-slate-800 mt-0.5">-</p>
+                  </div>
+                  <div>
+                    <span class="text-[10px] uppercase font-bold text-slate-400">Jenjang / Status</span>
+                    <p id="inp-disp-jenjang" class="font-semibold text-slate-700 mt-0.5">-</p>
+                  </div>
+                  <div class="col-span-2">
+                    <span class="text-[10px] uppercase font-bold text-slate-400">Nama Sekolah</span>
+                    <p id="inp-disp-nama" class="font-bold text-pemda-800 text-sm mt-0.5">Belum memilih sekolah</p>
+                  </div>
+                  <div>
+                    <span class="text-[10px] uppercase font-bold text-slate-400">Kecamatan</span>
+                    <p id="inp-disp-kecamatan" class="font-semibold text-slate-700 mt-0.5">-</p>
+                  </div>
+                  <div>
+                    <span class="text-[10px] uppercase font-bold text-slate-400">Alamat</span>
+                    <p id="inp-disp-alamat" class="text-slate-600 truncate mt-0.5">-</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Form Data Surat Pengajuan -->
+              <div class="space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Nomor Surat</label>
+                    <input type="text" id="inp-nomor-surat" placeholder="421 / ... / ... / 2026" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-pemda-600 outline-none" />
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Tanggal Surat</label>
+                    <input type="date" id="inp-tanggal-surat" value="2026-12-10" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-pemda-600 outline-none" />
+                  </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Lampiran</label>
+                    <input type="text" id="inp-lampiran" value="2 Lembar" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-pemda-600 outline-none" />
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label class="block font-semibold text-slate-700 mb-1">Perihal</label>
+                    <input type="text" id="inp-perihal" value="Usulan SSH/SBU Tahun Anggaran 2027" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-pemda-600 outline-none" />
+                  </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Nama Kepala Sekolah</label>
+                    <input type="text" id="inp-kepsek" placeholder="Contoh: Drs. H. Ahmad Fauzi, M.Pd." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-pemda-600 outline-none" />
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-slate-700 mb-1">NIP Kepala Sekolah</label>
+                    <input type="text" id="inp-nip" placeholder="19700101 199501 1 001" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-pemda-600 outline-none" />
+                  </div>
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Link Spreadsheet (Opsional)</label>
+                  <input type="url" id="inp-link-spreadsheet" placeholder="https://docs.google.com/spreadsheets/d/..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-pemda-600 outline-none" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bagian 2: Form Input Item Barang SSH/SBU -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+            <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-pemda-700 text-white text-xs flex items-center justify-center font-bold">2</span>
+              <span id="draft-form-heading">Form Input Item Barang SSH / SBU</span>
+            </h3>
+            <span id="draft-edit-badge" class="hidden px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">Mode Edit Item</span>
+          </div>
+
+          <form id="draft-item-form" onsubmit="handleDraftItemSubmit(event)" class="p-5 sm:p-6 space-y-4 text-xs">
+            <input type="hidden" id="draft-edit-idx" value="-1" />
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Kode Rekening</label>
+                <input type="text" id="drf-rek" placeholder="5.1.02.01.01.0024" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono focus:ring-2 focus:ring-pemda-600 outline-none" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Kode Kelompok Barang</label>
+                <input type="text" id="drf-kel" placeholder="1.1.12.01.03.0001" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono focus:ring-2 focus:ring-pemda-600 outline-none" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Uraian Barang <span class="text-rose-500">*</span></label>
+                <input type="text" id="drf-uraian" required placeholder="Nama barang / jasa..." class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-pemda-600 outline-none" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Satuan <span class="text-rose-500">*</span></label>
+                <input type="text" id="drf-satuan" list="drf-satuan-list" required placeholder="Buah / Paket / Rim" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-pemda-600 outline-none" />
+                <datalist id="drf-satuan-list">
+                  <option value="Buah"></option><option value="Paket"></option><option value="Rim"></option>
+                  <option value="Set"></option><option value="Unit"></option><option value="Dus"></option>
+                  <option value="Lembar"></option><option value="Botol"></option><option value="Meter"></option>
+                  <option value="Eksemplar"></option><option value="Kotak"></option><option value="Lusin"></option>
+                </datalist>
+              </div>
+            </div>
+
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Spesifikasi (Multi-baris)</label>
+              <textarea id="drf-spek" rows="2" placeholder="Tuliskan detail ukuran, merek, bahan, atau kapasitas..." class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-pemda-600 outline-none"></textarea>
+            </div>
+
+            <!-- Survey 1, 2, 3 -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-slate-100">
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1">Survey 1 (Rp)</label>
+                <input type="number" min="0" id="drf-s1" placeholder="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1">Survey 2 (Rp)</label>
+                <input type="number" min="0" id="drf-s2" placeholder="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1">Survey 3 (Rp)</label>
+                <input type="number" min="0" id="drf-s3" placeholder="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none" />
+              </div>
+            </div>
+
+            <!-- Online 1, Online 2, HPS -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+              <!-- Online 1 -->
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                <label class="block font-bold text-slate-700">Online 1 (Rp)</label>
+                <input type="number" min="0" id="drf-o1" placeholder="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white outline-none" />
+                <input type="text" id="drf-ss1-txt" placeholder="Link / Keterangan Online 1" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white outline-none" />
+                <div class="flex items-center gap-2">
+                  <div id="drf-prev-ss1" class="w-10 h-10 rounded-lg border border-dashed border-slate-300 bg-white flex items-center justify-center overflow-hidden flex-shrink-0">
+                    <i class="fa-regular fa-image text-slate-400"></i>
+                  </div>
+                  <label class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 cursor-pointer font-semibold text-[11px]">
+                    Upload SS 1
+                    <input type="file" accept="image/*" class="hidden" onchange="handleDraftImageUpload(event, 'ss1')" />
+                  </label>
+                  <button type="button" onclick="clearDraftImage('ss1')" class="text-[11px] text-rose-600 hover:underline">Hapus</button>
+                </div>
+              </div>
+
+              <!-- Online 2 -->
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                <label class="block font-bold text-slate-700">Online 2 (Rp)</label>
+                <input type="number" min="0" id="drf-o2" placeholder="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white outline-none" />
+                <input type="text" id="drf-ss2-txt" placeholder="Link / Keterangan Online 2" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white outline-none" />
+                <div class="flex items-center gap-2">
+                  <div id="drf-prev-ss2" class="w-10 h-10 rounded-lg border border-dashed border-slate-300 bg-white flex items-center justify-center overflow-hidden flex-shrink-0">
+                    <i class="fa-regular fa-image text-slate-400"></i>
+                  </div>
+                  <label class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 cursor-pointer font-semibold text-[11px]">
+                    Upload SS 2
+                    <input type="file" accept="image/*" class="hidden" onchange="handleDraftImageUpload(event, 'ss2')" />
+                  </label>
+                  <button type="button" onclick="clearDraftImage('ss2')" class="text-[11px] text-rose-600 hover:underline">Hapus</button>
+                </div>
+              </div>
+
+              <!-- HPS -->
+              <div class="p-3.5 rounded-xl bg-blue-50/70 border border-blue-200 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <label class="font-bold text-pemda-900">Harga HPS (Rp) <span class="text-rose-500">*</span></label>
+                  <button type="button" onclick="calcDraftAverageHPS()" class="text-[11px] font-bold text-pemda-700 hover:text-pemda-900 underline">
+                    <i class="fa-solid fa-calculator mr-0.5"></i> Hitung Rata-rata
+                  </button>
+                </div>
+                <input type="number" min="0" id="drf-hps" required placeholder="0" class="w-full px-3 py-2 rounded-xl border border-blue-300 bg-white font-bold text-emerald-700 outline-none" />
+                <input type="text" id="drf-hps-txt" placeholder="Keterangan / Bukti HPS (opsional)" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white outline-none" />
+                <div class="flex items-center gap-2">
+                  <div id="drf-prev-hps" class="w-10 h-10 rounded-lg border border-dashed border-blue-300 bg-white flex items-center justify-center overflow-hidden flex-shrink-0">
+                    <i class="fa-regular fa-image text-blue-400"></i>
+                  </div>
+                  <label class="px-2.5 py-1.5 rounded-lg bg-white border border-blue-300 hover:bg-blue-50 cursor-pointer font-semibold text-[11px]">
+                    Upload SS HPS
+                    <input type="file" accept="image/*" class="hidden" onchange="handleDraftImageUpload(event, 'hps')" />
+                  </label>
+                  <button type="button" onclick="clearDraftImage('hps')" class="text-[11px] text-rose-600 hover:underline">Hapus</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-end gap-2 pt-2">
+              <button type="button" onclick="resetDraftItemForm()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition">
+                <i class="fa-solid fa-rotate-left mr-1"></i> Reset Form
+              </button>
+              <button type="submit" id="btn-add-draft" class="px-5 py-2.5 rounded-xl bg-pemda-700 hover:bg-pemda-800 text-white font-bold shadow-sm transition">
+                <i class="fa-solid fa-plus mr-1"></i> Tambah ke Daftar Usulan
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Bagian 3: Daftar Item Usulan Sekolah (Draft / Keranjang Pengajuan) -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-pemda-700 text-white text-xs flex items-center justify-center font-bold">3</span>
+              Daftar Item Usulan Sekolah (Draft Pengajuan)
+            </h3>
+            <div class="flex items-center gap-2 text-xs">
+              <span id="draft-count-pill" class="px-2.5 py-1 rounded-full bg-pemda-100 text-pemda-800 font-bold">0 Item</span>
+              <span id="draft-total-hps-pill" class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold">Total HPS: Rp 0</span>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-50/70 border-b border-slate-200 text-[11px] font-bold text-slate-600 uppercase">
+                  <th class="px-3 py-3 w-10 text-center">No</th>
+                  <th class="px-3 py-3">Kode Rekening & Kelompok</th>
+                  <th class="px-3 py-3">Uraian & Spesifikasi</th>
+                  <th class="px-3 py-3 text-center">Satuan</th>
+                  <th class="px-3 py-3 text-right">Online 1 / 2</th>
+                  <th class="px-3 py-3 text-right">HPS (Rp)</th>
+                  <th class="px-3 py-3 text-center">Bukti</th>
+                  <th class="px-3 py-3 text-center w-28">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="draft-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+          <div id="draft-empty" class="p-10 text-center text-slate-400">
+            <i class="fa-solid fa-basket-shopping text-3xl mb-2 text-slate-300"></i>
+            <p class="text-xs font-semibold text-slate-500">Daftar usulan masih kosong. Tambahkan barang melalui Form Input di atas.</p>
+          </div>
+
+          <!-- Footer Aksi Utama -->
+          <div class="p-4 sm:p-5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="openSuratPreviewModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 text-xs font-bold shadow-sm transition">
+                <i class="fa-solid fa-print text-pemda-700"></i>
+                <span>Pratinjau & Cetak Surat Pengajuan</span>
+              </button>
+              <button type="button" onclick="exportDraftSchoolExcel()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-emerald-300 hover:bg-emerald-50 text-emerald-800 text-xs font-bold shadow-sm transition">
+                <i class="fa-solid fa-file-excel text-emerald-600"></i>
+                <span>Unduh Lampiran Excel (.xlsx)</span>
+              </button>
+            </div>
+            <button type="button" id="btn-submit-draft-db" onclick="submitDraftToDatabase()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-md transition">
+              <i class="fa-solid fa-cloud-arrow-up"></i>
+              <span>Kirim & Simpan ke Database Kabupaten</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- TAB 2: MASTER REKAPITULASI & VERIFIKASI USULAN                    -->
+      <!-- ================================================================= -->
+      <section id="tab-master" class="tab-section hidden space-y-5">
+        <!-- Filter & Search Bar -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3">
+            <div class="relative lg:col-span-2">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input type="text" id="filter-search" oninput="renderMasterTable()" placeholder="Cari uraian, kode rekening, spesifikasi, NPSN, sekolah..." class="w-full pl-10 pr-4 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-pemda-600 outline-none" />
+            </div>
+
+            <select id="filter-kecamatan" onchange="renderMasterTable()" class="px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-pemda-600 outline-none">
+              <option value="">Semua Kecamatan</option>
+            </select>
+
+            <select id="filter-jenjang" onchange="renderMasterTable()" class="px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-pemda-600 outline-none">
+              <option value="">Semua Jenjang</option>
+              <option value="SD">SD</option>
+              <option value="SMP">SMP</option>
+            </select>
+
+            <select id="filter-status" onchange="renderMasterTable()" class="px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-pemda-600 outline-none">
+              <option value="">Semua Status</option>
+              <option value="Pending">Pending</option>
+              <option value="Disetujui">Disetujui</option>
+              <option value="Revisi">Revisi</option>
+              <option value="Ditolak">Ditolak</option>
+            </select>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+            <div class="flex flex-wrap items-center gap-3">
+              <select id="filter-sekolah" onchange="renderMasterTable()" class="px-3 py-1.5 text-xs rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-pemda-600 outline-none max-w-[260px]">
+                <option value="">Semua Sekolah Pengusul</option>
+              </select>
+
+              <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-amber-200 bg-amber-50 cursor-pointer select-none">
+                <input type="checkbox" id="toggle-duplicates" onchange="renderMasterTable()" class="rounded text-amber-600 focus:ring-amber-500" />
+                <span class="text-xs font-semibold text-amber-800 flex items-center gap-1">
+                  <i data-lucide="copy-check" class="w-3.5 h-3.5"></i>
+                  Deteksi Duplikat Lintas Sekolah
+                </span>
+              </label>
+
+              <button onclick="resetMasterFilters()" class="text-xs text-slate-500 hover:text-slate-800 underline">Reset Filter</button>
+            </div>
+
+            <!-- Bulk Actions -->
+            <div id="bulk-action-bar" class="hidden flex flex-wrap items-center gap-2 bg-pemda-50 px-3 py-1.5 rounded-xl border border-pemda-100">
+              <span id="bulk-count-label" class="text-xs font-bold text-pemda-800">0 dipilih</span>
+              <button onclick="bulkUpdateStatus('Disetujui')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">Setujui Massal</button>
+              <button onclick="bulkUpdateStatus('Ditolak')" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition">Tolak Massal</button>
+              <button onclick="confirmBulkDelete()" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition">Hapus Massal</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Master Table -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+                  <th class="px-3 py-3.5 w-10 text-center">
+                    <input type="checkbox" id="check-all-master" onchange="toggleSelectAllMaster(this)" class="rounded" />
+                  </th>
+                  <th class="px-3 py-3.5">Asal Sekolah</th>
+                  <th class="px-3 py-3.5">Kode Rekening & Kelompok</th>
+                  <th class="px-3 py-3.5">Uraian & Spesifikasi</th>
+                  <th class="px-3 py-3.5 text-center">Satuan</th>
+                  <th class="px-3 py-3.5 text-right">HPS Usulan</th>
+                  <th class="px-3 py-3.5 text-right">Harga Disetujui</th>
+                  <th class="px-3 py-3.5 text-center">Status</th>
+                  <th class="px-3 py-3.5 text-center w-32">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="master-tbody" class="divide-y divide-slate-100 text-xs"></tbody>
+            </table>
+          </div>
+          <div id="master-empty" class="hidden p-12 text-center">
+            <i data-lucide="inbox" class="w-10 h-10 text-slate-300 mx-auto mb-2"></i>
+            <p class="text-sm font-semibold text-slate-600">Tidak ada data usulan yang cocok</p>
+            <p class="text-xs text-slate-400 mt-1">Gunakan tombol "Muat Data Contoh" di Dashboard atau Import Excel sekolah.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- TAB 3: IMPORT EXCEL (.XLSX) DARI SEKOLAH                          -->
+      <!-- ================================================================= -->
+      <section id="tab-import" class="tab-section hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Step 1: Pilih Sekolah (Autocomplete 344 Sekolah) -->
+          <div class="lg:col-span-1 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-visible">
+            <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 rounded-t-2xl">
+              <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2">
+                <span class="w-5 h-5 rounded-full bg-pemda-700 text-white text-[11px] flex items-center justify-center">1</span>
+                Pilih Sekolah Pengusul (Master 344)
+              </h3>
+            </div>
+            <div class="p-5 space-y-3 text-xs">
+              <!-- Autocomplete Search Box -->
+              <div class="relative">
+                <label class="block font-semibold text-slate-700 mb-1">Cari NPSN atau Nama Sekolah <span class="text-red-500">*</span></label>
+                <div class="relative">
+                  <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                  <input type="text" id="imp-school-search" autocomplete="off" oninput="onImportSchoolSearch(this.value)" onfocus="onImportSchoolSearch(this.value)" placeholder="Ketik NPSN atau nama sekolah..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-pemda-600/50 bg-blue-50/30 focus:bg-white focus:ring-2 focus:ring-pemda-600 outline-none font-medium" />
+                </div>
+                <div id="imp-school-dropdown" class="hidden absolute left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-xl max-h-60 overflow-y-auto z-40 divide-y divide-slate-100"></div>
+              </div>
+
+              <!-- Auto-filled Readonly Info -->
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <span class="text-[10px] text-slate-400 uppercase font-bold">NPSN</span>
+                    <input type="text" id="imp-npsn" readonly placeholder="-" class="w-full bg-transparent font-mono font-bold text-slate-800 outline-none" />
+                  </div>
+                  <div>
+                    <span class="text-[10px] text-slate-400 uppercase font-bold">Jenjang / Status</span>
+                    <input type="text" id="imp-jenjang-status" readonly placeholder="-" class="w-full bg-transparent font-semibold text-slate-700 outline-none" />
+                  </div>
+                </div>
+                <div>
+                  <span class="text-[10px] text-slate-400 uppercase font-bold">Nama Sekolah</span>
+                  <input type="text" id="imp-nama" readonly placeholder="Belum dipilih" class="w-full bg-transparent font-bold text-pemda-800 outline-none" />
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <span class="text-[10px] text-slate-400 uppercase font-bold">Kecamatan</span>
+                    <input type="text" id="imp-kecamatan" readonly placeholder="-" class="w-full bg-transparent font-medium text-slate-700 outline-none" />
+                  </div>
+                  <div>
+                    <span class="text-[10px] text-slate-400 uppercase font-bold">Alamat</span>
+                    <input type="text" id="imp-alamat" readonly placeholder="-" class="w-full bg-transparent text-slate-600 truncate outline-none" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Input Metadata Surat -->
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Nomor Surat</label>
+                  <input type="text" id="imp-nomor" placeholder="421/.../2026" class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Tanggal Surat</label>
+                  <input type="date" id="imp-tanggal" value="2026-12-10" class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none" />
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Kepala Sekolah</label>
+                  <input type="text" id="imp-kepsek" placeholder="Nama Kepsek" class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">NIP Kepsek</label>
+                  <input type="text" id="imp-nip" placeholder="NIP" class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none" />
+                </div>
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Link Spreadsheet / Bukti</label>
+                <input type="url" id="imp-link" placeholder="https://docs.google.com/spreadsheets/..." class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 2: Upload & Preview Excel -->
+          <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
+            <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2">
+                <span class="w-5 h-5 rounded-full bg-pemda-700 text-white text-[11px] flex items-center justify-center">2</span>
+                Unggah File Excel (.xlsx) & Pratinjau Parsing
+              </h3>
+              <span id="import-count-badge" class="hidden px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">0 item siap simpan</span>
+            </div>
+
+            <div class="p-5 space-y-4 flex-1 flex flex-col">
+              <label class="border-2 border-dashed border-slate-300 hover:border-pemda-600 bg-slate-50/70 rounded-2xl p-6 text-center cursor-pointer transition block">
+                <i data-lucide="file-spreadsheet" class="w-9 h-9 text-emerald-600 mx-auto mb-2"></i>
+                <p class="text-sm font-semibold text-slate-700">Klik untuk memilih file Excel Usulan SSH (.xlsx / .xls)</p>
+                <p class="text-xs text-slate-500 mt-1">Membaca otomatis sheet 'Lampiran' (atau sheet pertama) dengan format 2 baris header.</p>
+                <input type="file" id="excel-file-input" accept=".xlsx,.xls" class="hidden" onchange="handleExcelUpload(event)" />
+              </label>
+
+              <div id="import-preview-wrapper" class="hidden flex-1 flex flex-col space-y-3">
+                <div class="overflow-x-auto border border-slate-200 rounded-xl max-h-80">
+                  <table class="w-full text-left border-collapse text-xs">
+                    <thead class="bg-slate-100 sticky top-0 text-[11px] text-slate-600">
+                      <tr>
+                        <th class="px-3 py-2">No</th>
+                        <th class="px-3 py-2">Kode Rekening</th>
+                        <th class="px-3 py-2">Kode Kelompok</th>
+                        <th class="px-3 py-2">Uraian</th>
+                        <th class="px-3 py-2">Satuan</th>
+                        <th class="px-3 py-2 text-right">HPS (Rp)</th>
+                      </tr>
+                    </thead>
+                    <tbody id="import-preview-tbody" class="divide-y divide-slate-100"></tbody>
+                  </table>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2">
+                  <button onclick="clearImportPreview()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Batal / Bersihkan</button>
+                  <button id="btn-save-import" onclick="saveImportedBatch()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
+                    <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+                    <span>Simpan Batch ke Database Cloud</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- TAB 4: DATA SEKOLAH & SURAT MASUK (MASTER 344 SEKOLAH)            -->
+      <!-- ================================================================= -->
+      <section id="tab-sekolah" class="tab-section hidden space-y-5">
+        <!-- Summary Bar -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+            <p class="text-[11px] font-semibold text-slate-500">Total Master Sekolah</p>
+            <p class="text-xl font-extrabold text-slate-800 mt-0.5">344 <span class="text-xs font-medium text-slate-500">(288 SD, 56 SMP)</span></p>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-emerald-200 shadow-sm">
+            <p class="text-[11px] font-semibold text-emerald-700">Sudah Mengusul</p>
+            <p id="sek-sum-sudah" class="text-xl font-extrabold text-emerald-700 mt-0.5">0</p>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+            <p class="text-[11px] font-semibold text-slate-500">Belum Mengusul</p>
+            <p id="sek-sum-belum" class="text-xl font-extrabold text-slate-700 mt-0.5">344</p>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-blue-200 shadow-sm">
+            <p class="text-[11px] font-semibold text-pemda-700">Hasil Filter Saat Ini</p>
+            <p id="sek-sum-filtered" class="text-xl font-extrabold text-pemda-800 mt-0.5">344</p>
+          </div>
+        </div>
+
+        <!-- Filters & Pagination Controls -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+            <div class="relative lg:col-span-2">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input type="text" id="sek-filter-search" oninput="onSekolahFilterChange()" placeholder="Cari NPSN, Nama Sekolah, atau Alamat..." class="w-full pl-10 pr-4 py-2 text-xs rounded-xl border border-slate-300 focus:ring-2 focus:ring-pemda-600 outline-none" />
+            </div>
+            <select id="sek-filter-kecamatan" onchange="onSekolahFilterChange()" class="px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white outline-none">
+              <option value="">Semua Kecamatan</option>
+            </select>
+            <select id="sek-filter-jenjang" onchange="onSekolahFilterChange()" class="px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white outline-none">
+              <option value="">Semua Jenjang</option>
+              <option value="SD">SD (288)</option>
+              <option value="SMP">SMP (56)</option>
+            </select>
+            <select id="sek-filter-status" onchange="onSekolahFilterChange()" class="px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white outline-none">
+              <option value="">Negeri & Swasta</option>
+              <option value="Negeri">Negeri</option>
+              <option value="Swasta">Swasta</option>
+            </select>
+            <select id="sek-filter-usul" onchange="onSekolahFilterChange()" class="px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white outline-none">
+              <option value="">Semua Status Usul</option>
+              <option value="sudah">Sudah Mengusul</option>
+              <option value="belum">Belum Mengusul</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Table 344 Sekolah -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-600 uppercase">
+                  <th class="px-3 py-3.5 w-10 text-center">No</th>
+                  <th class="px-3 py-3.5">NPSN</th>
+                  <th class="px-3 py-3.5">Nama Sekolah & Alamat</th>
+                  <th class="px-3 py-3.5 text-center">Jenjang / Status</th>
+                  <th class="px-3 py-3.5">Kecamatan</th>
+                  <th class="px-3 py-3.5 text-center">Siswa</th>
+                  <th class="px-3 py-3.5 text-center">Status Usul</th>
+                  <th class="px-3 py-3.5 text-center">Item (Tot/Acc)</th>
+                  <th class="px-3 py-3.5">No. Surat & Link</th>
+                  <th class="px-3 py-3.5 text-center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="sekolah-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+
+          <!-- Pagination Footer -->
+          <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div class="flex items-center gap-2">
+              <span class="text-slate-600">Tampilkan:</span>
+              <select id="sek-page-size" onchange="onSekolahFilterChange()" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white font-semibold">
+                <option value="25" selected>25</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+                <option value="all">Semua</option>
+              </select>
+              <span id="sek-page-info" class="text-slate-500 ml-2">Menampilkan 1-25 dari 344</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="sek-prev-btn" onclick="changeSekolahPage(-1)" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-40 font-semibold">Sebelumnya</button>
+              <span id="sek-page-num" class="px-3 py-1.5 font-bold text-slate-700">Hal 1</span>
+              <button id="sek-next-btn" onclick="changeSekolahPage(1)" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-40 font-semibold">Berikutnya</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- TAB 5: EKSPOR & CETAK LAPORAN KABUPATEN                           -->
+      <!-- ================================================================= -->
+      <section id="tab-ekspor" class="tab-section hidden space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Export Approved Only -->
+          <div class="bg-white rounded-2xl p-6 border border-emerald-200 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center mb-4">
+                <i data-lucide="file-check-2" class="w-6 h-6"></i>
+              </div>
+              <h3 class="font-bold text-base text-slate-800">Ekspor Siap SIPD-RI (Disetujui)</h3>
+              <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+                Menghasilkan file Excel (.xlsx) 3 sheet: <strong>Lampiran</strong> (hanya item berstatus <em>Disetujui</em>, format 2 baris header), <strong>Rekap_Sekolah</strong>, dan <strong>Monitoring_344_Sekolah</strong>.
+              </p>
+            </div>
+            <button onclick="exportRekapExcel('approved')" class="mt-5 w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span>Unduh Excel Siap SIPD-RI (.xlsx)</span>
+            </button>
+          </div>
+
+          <!-- Export All Data -->
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="w-12 h-12 rounded-2xl bg-blue-50 text-pemda-700 flex items-center justify-center mb-4">
+                <i data-lucide="file-spreadsheet" class="w-6 h-6"></i>
+              </div>
+              <h3 class="font-bold text-base text-slate-800">Ekspor Master Lengkap & Monitoring</h3>
+              <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+                Mengunduh seluruh usulan (Pending, Disetujui, Revisi, Ditolak) dalam 3 sheet: <strong>Lampiran</strong>, <strong>Rekap_Sekolah</strong>, dan <strong>Monitoring_344_Sekolah</strong> untuk laporan pimpinan.
+              </p>
+            </div>
+            <div class="mt-5 flex flex-col sm:flex-row gap-2">
+              <button onclick="exportRekapExcel('all')" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-pemda-700 hover:bg-pemda-800 text-white text-sm font-bold shadow-sm transition">
+                <i data-lucide="download" class="w-4 h-4"></i>
+                <span>Unduh Semua (.xlsx)</span>
+              </button>
+              <button onclick="printLaporanRekap()" class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold transition">
+                <i data-lucide="printer" class="w-4 h-4"></i>
+                <span>Cetak Landscape</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ==================== PRINTABLE LANDSCAPE REPORT AREA ==================== -->
+  <div id="print-report-container" class="hidden p-4 bg-white">
+    <div class="text-center mb-4">
+      <h2 class="font-bold text-sm uppercase">REKAPITULASI USULAN SSH / SBU SIPD-RI TAHUN ANGGARAN 2027</h2>
+      <p class="text-xs">DINAS PENDIDIKAN PEMUDA DAN OLAHRAGA KABUPATEN PANGANDARAN</p>
+    </div>
+    <table class="print-table">
+      <thead>
+        <tr>
+          <th rowspan="2">NO</th>
+          <th rowspan="2">ASAL SEKOLAH</th>
+          <th rowspan="2">KODE REKENING</th>
+          <th rowspan="2">KODE KELOMPOK</th>
+          <th rowspan="2">URAIAN</th>
+          <th rowspan="2">SPESIFIKASI</th>
+          <th rowspan="2">SATUAN</th>
+          <th colspan="3">HARGA (RP)</th>
+          <th rowspan="2">STATUS</th>
+          <th rowspan="2">CATATAN ADMIN</th>
+        </tr>
+        <tr>
+          <th>ONLINE 1</th>
+          <th>HPS USULAN</th>
+          <th>DISETUJUI</th>
+        </tr>
+      </thead>
+      <tbody id="print-report-tbody"></tbody>
+    </table>
+  </div>
+
+  <!-- ==================== PRINTABLE A4 SURAT PENGAJUAN AREA ==================== -->
+  <div id="print-surat-container" class="hidden bg-white">
+    <div id="print-surat-inner" class="paper-a4-surat" style="box-shadow:none; padding:0; width:100%; min-height:auto;"></div>
+  </div>
+
+  <!-- ==================== MODAL PRATINJAU & CETAK SURAT PENGAJUAN ==================== -->
+  <div id="surat-preview-modal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-slate-100 rounded-2xl shadow-2xl w-full max-w-5xl max-h-[94vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-file-lines text-pemda-700"></i>
+          <h3 class="font-bold text-slate-800 text-sm">Pratinjau Surat Pengajuan Resmi (A4)</h3>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="exportSuratToWord()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition">
+            <i class="fa-solid fa-file-word"></i> Unduh Word (.doc)
+          </button>
+          <button type="button" onclick="printSuratPengajuan()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-pemda-700 hover:bg-pemda-800 text-white text-xs font-bold transition">
+            <i class="fa-solid fa-print"></i> Cetak / Simpan PDF
+          </button>
+          <button type="button" onclick="closeModal('surat-preview-modal')" class="p-2 rounded-lg hover:bg-slate-200 text-slate-500">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </div>
+      <div class="p-4 sm:p-6 overflow-y-auto flex-1">
+        <div id="surat-preview-paper" class="paper-a4-surat"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL VERIFIKASI ITEM ==================== -->
+  <div id="verify-modal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden">
+      <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+          <i data-lucide="check-square" class="w-4 h-4 text-pemda-700"></i>
+          Verifikasi Usulan Barang
+        </h3>
+        <button onclick="closeModal('verify-modal')" class="p-1 rounded-lg hover:bg-slate-200"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form onsubmit="submitVerification(event)" class="p-6 space-y-4 text-xs">
+        <input type="hidden" id="ver-id" />
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+          <p id="ver-sekolah" class="font-bold text-pemda-800"></p>
+          <p id="ver-uraian" class="font-semibold text-slate-800 text-sm"></p>
+          <p id="ver-hps-info" class="text-slate-600"></p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Status Verifikasi</label>
+            <select id="ver-status" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-pemda-600 outline-none">
+              <option value="Pending">Pending</option>
+              <option value="Disetujui">Disetujui</option>
+              <option value="Revisi">Revisi</option>
+              <option value="Ditolak">Ditolak</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Harga Disetujui Kabupaten (Rp)</label>
+            <input type="number" min="0" id="ver-harga" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold text-emerald-700 focus:ring-2 focus:ring-pemda-600 outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Catatan Verifikator Admin</label>
+          <textarea id="ver-catatan" rows="3" placeholder="Catatan penyesuaian harga, revisi, atau verifikasi..." class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-pemda-600 outline-none"></textarea>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('verify-modal')" class="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 font-medium">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-pemda-700 hover:bg-pemda-800 text-white font-semibold">Simpan Verifikasi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL EDIT SURAT MASUK SEKOLAH ==================== -->
+  <div id="surat-modal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden">
+      <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <h3 class="font-bold text-slate-800 text-sm">Edit Surat Masuk Sekolah</h3>
+        <button onclick="closeModal('surat-modal')" class="p-1 rounded-lg hover:bg-slate-200"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form onsubmit="submitSuratForm(event)" class="p-6 space-y-3 text-xs">
+        <input type="hidden" id="srt-npsn" />
+        <div class="p-3 rounded-xl bg-blue-50/60 border border-blue-100">
+          <p id="srt-school-name" class="font-bold text-pemda-900 text-sm"></p>
+          <p id="srt-school-meta" class="text-[11px] text-slate-600 mt-0.5"></p>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Nomor Surat</label>
+            <input type="text" id="srt-nomor" placeholder="421/.../2026" class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Tanggal Surat</label>
+            <input type="date" id="srt-tanggal" class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Nama Kepala Sekolah</label>
+            <input type="text" id="srt-kepsek" class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">NIP Kepala Sekolah</label>
+            <input type="text" id="srt-nip" class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Link Spreadsheet / Bukti</label>
+          <input type="url" id="srt-link" placeholder="https://docs.google.com/spreadsheets/..." class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none" />
+        </div>
+        <div class="flex justify-end gap-2 pt-3">
+          <button type="button" onclick="closeModal('surat-modal')" class="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-pemda-700 hover:bg-pemda-800 text-white font-semibold">Simpan Surat</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL TAMBAH / EDIT ITEM MANUAL ==================== -->
+  <div id="item-modal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <h3 id="item-modal-title" class="font-bold text-slate-800 text-sm">Tambah Item Usulan Manual</h3>
+        <button onclick="closeModal('item-modal')" class="p-1 rounded-lg hover:bg-slate-200"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form onsubmit="submitItemForm(event)" class="p-6 overflow-y-auto space-y-3 text-xs flex-1">
+        <input type="hidden" id="itm-id" />
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Pilih Sekolah Pengusul (Master 344) *</label>
+          <select id="itm-npsn" required class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white outline-none"></select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Kode Rekening *</label>
+            <input type="text" id="itm-rek" required placeholder="5.1.02.01.01.0024" class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Kode Kelompok Barang *</label>
+            <input type="text" id="itm-kel" required placeholder="1.1.12.01.03.0001" class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none" />
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div class="col-span-2">
+            <label class="block font-semibold text-slate-700 mb-1">Uraian Barang *</label>
+            <input type="text" id="itm-uraian" required class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Satuan *</label>
+            <input type="text" id="itm-satuan" required placeholder="Buah / Paket" class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Spesifikasi</label>
+          <textarea id="itm-spek" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none"></textarea>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Online 1 (Rp)</label>
+            <input type="number" id="itm-online1" class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Online 2 (Rp)</label>
+            <input type="number" id="itm-online2" class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none" />
+          </div>
+          <div>
+            <label class="block font-bold text-pemda-800 mb-1">HPS (Rp) *</label>
+            <input type="number" id="itm-hps" required class="w-full px-3 py-2 rounded-xl border border-blue-300 outline-none" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Sumber / Screenshot Online 1</label>
+            <input type="text" id="itm-ss1" class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Sumber / Screenshot Online 2</label>
+            <input type="text" id="itm-ss2" class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeModal('item-modal')" class="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-pemda-700 hover:bg-pemda-800 text-white font-semibold">Simpan Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== CONFIRMATION MODAL ==================== -->
+  <div id="confirm-modal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center flex-shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 id="confirm-title" class="font-bold text-slate-800 text-sm">Konfirmasi</h3>
+          <p id="confirm-msg" class="text-xs text-slate-600 mt-1"></p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('confirm-modal')" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100">Batal</button>
+        <button id="confirm-ok-btn" class="px-4 py-2 rounded-xl text-xs font-bold bg-pemda-700 hover:bg-pemda-800 text-white">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="no-print fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-xl bg-slate-900 text-white text-xs font-medium shadow-xl">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toast-msg">Berhasil</span>
+  </div>
+
+  <!-- ==================== FIREBASE & APP MODULE SCRIPT ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore, collection, doc, addDoc, setDoc, updateDoc, deleteDoc, onSnapshot, writeBatch
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // ==================== MASTER DATA 344 SEKOLAH PENGUSUL (288 SD & 56 SMP) ====================
+    // Format: [npsn, nama, jenjang, status, kecamatan, siswa, alamat]
+    const MASTER_SEKOLAH_RAW = [
+      ["20253771","SD NEGERI 1 CAMPAKA","SD","Negeri","Cigugur",88,"Dusun Sindangsari"],["20252075","SD NEGERI 1 CIGUGUR","SD","Negeri","Cigugur",108,"Jalan Jurago No.415"],["20212493","SD NEGERI 1 CIMINDI","SD","Negeri","Cigugur",117,"JALAN JURAGO NO. 78"],["20212520","SD NEGERI 1 HARUMANDALA","SD","Negeri","Cigugur",52,"Dusun Cimapag Rt 001 Rw 001"],["20212602","SD NEGERI 1 PAGERBUMI","SD","Negeri","Cigugur",99,"Dusun Pasirmacan RT 003 / RW 002"],["20252280","SD NEGERI 2 CAMPAKA","SD","Negeri","Cigugur",118,"Dusun Ciguha"],["20252110","SD NEGERI 2 CIMINDI","SD","Negeri","Cigugur",87,"JL.Jurago no 62"],["20253770","SD NEGERI 2 PAGERBUMI","SD","Negeri","Cigugur",132,"Jalan Harumandala"],["20211077","SD NEGERI 3 CIGUGUR","SD","Negeri","Cigugur",95,"Jalan Leuwijati No. 03 Dusun Cilembu"],["20263156","SD NEGERI 3 KERTAJAYA","SD","Negeri","Cigugur",86,"Jl  Kadudampit Dusun Cibungur Rt. 013/04"],["20252119","SD NEGERI 4 CIGUGUR","SD","Negeri","Cigugur",50,"Dusun Tegalega Rt 17 Rw 06"],["20211747","SD NEGERI 4 CIMINDI","SD","Negeri","Cigugur",31,"Dusun Cikoranji"],["20212649","SD NEGERI I KERTAJAYA","SD","Negeri","Cigugur",110,"JALAN PAGERBUMI NOMOR 51"],["20252107","SD Negeri 1 Bunisari","SD","Negeri","Cigugur",38,"Jl. Ciakar No 03"],["20212469","SDN 2 BUNISARI","SD","Negeri","Cigugur",61,"jl. kertajaya no. 186, dusun cisalak"],["20263144","SDN 2 KERTAJAYA","SD","Negeri","Cigugur",108,"JALAN PAGERBUMI NO. 186"],["20211211","SDN 3 CIMINDI","SD","Negeri","Cigugur",104,"Jl. Raya cibanten"],["20211532","SMP NEGERI 1 CIGUGUR","SMP","Negeri","Cigugur",223,"Jl.jurago No.178 RT31/RW12"],["20211655","SMP NEGERI 2 CIGUGUR","SMP","Negeri","Cigugur",93,"Jln. Bunar No. 9"],["20253773","SMP NEGERI SATU ATAP CIGUGUR","SMP","Negeri","Cigugur",59,"Jalan Jurago Dusun Ciguha"],
+      ["69975658","SD IT AN-NAHAR","SD","Swasta","Cijulang",237,"DUSUN BALENGBENG RT 05 RW 02"],["20212557","SD NEGERI 1 BATUKARAS","SD","Negeri","Cijulang",174,"Jalan Pantai Batukaras No. 114  Dusun Mandala"],["20212558","SD NEGERI 1 CIAKAR","SD","Negeri","Cijulang",57,"Jl. RANGGA BUANA"],["20252253","SD NEGERI 1 CIBANTEN","SD","Negeri","Cijulang",72,"Dusun Cilubang RT 3 RW 12 Desa Cibanten"],["20212622","SD NEGERI 1 KONDANGJAJAR","SD","Negeri","Cijulang",127,"Jln. Mayor Raswian No 25 Dusun Binangun Desa Kondangjajar"],["20212588","SD NEGERI 1 MARGACINTA","SD","Negeri","Cijulang",116,"Jalan Raya Cijulang No. 52"],["20212482","SD NEGERI 2 BATUKARAS","SD","Negeri","Cijulang",201,"Jl. Pantai Batukaras No. 244"],["20252238","SD NEGERI 2 CIBANTEN","SD","Negeri","Cijulang",64,"Jl. Cibanten Dusun Cisagu"],["20211312","SD NEGERI 2 KONDANGJAJAR","SD","Negeri","Cijulang",117,"Jalan Raya Cijulang N0. 199"],["20211313","SD NEGERI 2 MARGACINTA","SD","Negeri","Cijulang",63,"Jl. Cidawung No. 13"],["20211083","SD NEGERI 3 BATUKARAS","SD","Negeri","Cijulang",120,"Jl. Raya Cimerak No. 385 Dusun Cidahu"],["20252277","SD NEGERI 3 CIAKAR","SD","Negeri","Cijulang",31,"Dusun Kertasari"],["20252278","SD NEGERI 3 CIBANTEN","SD","Negeri","Cijulang",38,"Dusun Cibodas"],["20211720","SD NEGERI 4 CIJULANG","SD","Negeri","Cijulang",154,"Jln. Bandara Nusawiru No 25"],["20212506","SDN 1 CIJULANG","SD","Negeri","Cijulang",138,"Jalan Pasundan No.71"],["20252256","SDN 1 KERTAYASA","SD","Negeri","Cijulang",94,"Jl. cibanten"],["20212472","SDN 2 CIAKAR","SD","Negeri","Cijulang",58,"JL.CIAKAR NO.5"],["20212418","SDN 2 CIJULANG","SD","Negeri","Cijulang",121,"Jl. Raya Cijulang No 335 Kec. Cijulang"],["69863926","SDN 2 KERTAYASA","SD","Negeri","Cijulang",75,"Jl Pasir Ceuri Dusun Bugel"],["20211091","SDN 3 CIJULANG","SD","Negeri","Cijulang",103,"CIJULANG"],["20252089","SDN 3 KERTAYASA","SD","Negeri","Cijulang",97,"DUSUN BANTARKAWUNG"],["20211636","SMP NEGERI 1 CIJULANG","SMP","Negeri","Cijulang",594,"Jalan Pasirsumbul No. 351"],["20211646","SMP NEGERI 2 CIJULANG","SMP","Negeri","Cijulang",59,"Jl. Pasirpandan No. 30"],
+      ["20252404","SD NEGERI 1 BATUMALANG","SD","Negeri","Cimerak",84,"JL. Dusun Gadog RT.04/02"],["20212492","SD NEGERI 1 CIMERAK","SD","Negeri","Cimerak",126,"Jl.LEGOK JAWANO.27"],["20252405","SD NEGERI 1 CIPARANTI","SD","Negeri","Cimerak",97,"Jalan Raya Ciparanti"],["20212646","SD NEGERI 1 KERTAHARJA","SD","Negeri","Cimerak",220,"JL.Dusun Parakan  Rt/rw  03/01"],["20212651","SD NEGERI 1 KERTAMUKTI","SD","Negeri","Cimerak",86,"JL. CIPARANTI"],["20212593","SD NEGERI 1 LEGOKJAWA","SD","Negeri","Cimerak",79,"JL. RAYA CIPARANTI NO. 153"],["20212585","SD NEGERI 1 MASAWAH","SD","Negeri","Cimerak",115,"Dusun Babakan"],["20212613","SD NEGERI 1 MEKARSARI","SD","Negeri","Cimerak",145,"Dusun Citelu"],["69863928","SD NEGERI 1 SUKAJAYA","SD","Negeri","Cimerak",78,"BULAKGEBANG"],["20212483","SD NEGERI 2 BATUMALANG","SD","Negeri","Cimerak",121,"JL. RAYA Citarik"],["20212404","SD NEGERI 2 CIMERAK","SD","Negeri","Cimerak",77,"JL. Cilele"],["20212422","SD NEGERI 2 CIPARANTI","SD","Negeri","Cimerak",62,"Dusun Cisempu  Rt/rw   13/04"],["20211386","SD NEGERI 2 KERTAMUKTI","SD","Negeri","Cimerak",105,"DUSUN SUKAMANAH RT. 024 RW. 007"],["20252307","SD NEGERI 2 LEGOKJAWA","SD","Negeri","Cimerak",141,"JL. RAYA CIPARANTI"],["20211319","SD NEGERI 2 MASAWAH","SD","Negeri","Cimerak",40,"JL. Legokjawa NO. 150"],["20211348","SD NEGERI 2 MEKARSARI","SD","Negeri","Cimerak",107,"Dusun Sukasari RT. 04/05 Desa Mekarsari"],["20211210","SD NEGERI 3 CIMERAK","SD","Negeri","Cimerak",128,"JL. LEGOKJAWA NO.135"],["20211061","SD NEGERI 3 KERTAHARJA","SD","Negeri","Cimerak",68,"JL. Dusun Parakan RT014/005"],["20211063","SD NEGERI 3 KERTAMUKTI","SD","Negeri","Cimerak",131,"Dusun Cireuma"],["20211057","SD NEGERI 3 LEGOKJAWA","SD","Negeri","Cimerak",74,"Dusun Cidadap"],["20211049","SD NEGERI 3 LIMUSGEDE","SD","Negeri","Cimerak",197,"JL. Banjarwaru"],["20211284","SD NEGERI 3 MASAWAH","SD","Negeri","Cimerak",126,"JL. PANTAI Madasari"],["20211682","SD NEGERI 4 KERTAHARJA","SD","Negeri","Cimerak",87,"Dusun Purwasari  RT/RW  034/013"],["20211684","SD NEGERI 4 KERTAMUKTI.","SD","Negeri","Cimerak",125,"JL. CIPARANTI"],["20211676","SD NEGERI 4 MEKARSARI","SD","Negeri","Cimerak",97,"JL. Rantobatang"],["20211815","SD NEGERI 4 SINDANGSARI","SD","Negeri","Cimerak",97,"Dusun Kutakanyere RT 43 RW 09"],["20252411","SD NEGERI 5 SINDANGSARI","SD","Negeri","Cimerak",74,"JL. Dusun Cijaringao"],["69864009","SDN 1 SINDANGSARI","SD","Negeri","Cimerak",130,"JL. RAYA SINDANGSARI NO. 295"],["69863925","SDN 2 KERTAHARJA","SD","Negeri","Cimerak",111,"JL.DUSUN CIPANGASIH"],["20263149","SDN 2 SINDANGSARI","SD","Negeri","Cimerak",66,"DUSUN CISODONG"],["69728704","SDN 2 SUKAJAYA","SD","Negeri","Cimerak",108,"SUKAJAYA KEC CIMERAK"],["20211279","SDN 3 MEKARSARI","SD","Negeri","Cimerak",94,"JL.DUSUN PURNAJAYA"],["69863924","SDN 3 SINDANGSARI","SD","Negeri","Cimerak",83,"JL. RAYA CIMEDANG NO394"],["20211262","SDN 3 SUKAJAYA","SD","Negeri","Cimerak",84,"JL. SINDANGSARI NO. 216"],["70015116","SMP AL-FURQON BOARDING SCHOOL","SMP","Swasta","Cimerak",75,"DUSUN CIDADAP RT 017 RW 005"],["20211639","SMP NEGERI 1 CIMERAK","SMP","Negeri","Cimerak",201,"Jl. Raya Sindangsari No. 174"],["20211648","SMP NEGERI 2 CIMERAK","SMP","Negeri","Cimerak",245,"Jl. Raya Ciparanti No.351 Cimerak"],["20211581","SMP NEGERI 3 CIMERAK","SMP","Negeri","Cimerak",223,"Jalan Sindangsari No. Km. 10"],["20253905","SMP NEGERI SATU ATAP 1 CIMERAK","SMP","Negeri","Cimerak",71,"Jl Cireuma"],["69882397","SMP NU AL-ITQON CIMERAK","SMP","Swasta","Cimerak",86,"DSN LEBAKSARI RT024/RW008"],["69946310","SMP PLUS NURUL BAYAN CIMERAK","SMP","Swasta","Cimerak",297,"JL SINDANGSARI CIDADAP"],
+      ["69985220","SD IT IBNU AHKAM KALIPUCANG","SD","Swasta","Kalipucang",18,"DUSUN SINDANGMANGU RT 010 RW 006"],["20212535","SD NEGERI 1 BAGOLO","SD","Negeri","Kalipucang",149,"Dusun Sukasirna Rt 03 Rw 01 Desa Bagolo"],["20212541","SD NEGERI 1 BANJARHARJA","SD","Negeri","Kalipucang",157,"Dusun Bulakbanjar"],["20212562","SD NEGERI 1 CIBULUH","SD","Negeri","Kalipucang",105,"Dusun Cibuluh 1 RT 05 RW 01"],["20212497","SD NEGERI 1 CIPARAKAN","SD","Negeri","Kalipucang",42,"Dusun Bantardawa RT 003 RW 004 Desa Ciparakan Kec. Kalipucang Kab. Pangandaran"],["20212523","SD NEGERI 1 EMPLAK","SD","Negeri","Kalipucang",101,"Dusun Emplak RT 01 RW 01"],["20212627","SD NEGERI 1 KALIPUCANG","SD","Negeri","Kalipucang",164,"Dusun Empangsari"],["20212608","SD NEGERI 1 PAMOTAN","SD","Negeri","Kalipucang",79,"Dusun Pamotan RT.01/RW.01"],["20212277","SD NEGERI 1 PUTRAPINGGAN","SD","Negeri","Kalipucang",119,"Dusun Cirateun"],["20212460","SD NEGERI 1 TUNGGILIS","SD","Negeri","Kalipucang",40,"Dusun Cimentek"],["20212447","SD NEGERI 2 BAGOLO","SD","Negeri","Kalipucang",173,"Sindangmangu No 32"],["20212468","SD NEGERI 2 BANJARHARJA","SD","Negeri","Kalipucang",121,"Dusun Sindangkasih"],["20212474","SD NEGERI 2 CIBULUH","SD","Negeri","Kalipucang",104,"Jl. Raya Kalipucang Nomor 208 Rt 15/04"],["20212421","SD NEGERI 2 CIPARAKAN","SD","Negeri","Kalipucang",48,"Dusun Sawangan"],["20212431","SD NEGERI 2 EMPLAK","SD","Negeri","Kalipucang",118,"Jl. Raya Emplak No. 606"],["20211361","SD NEGERI 2 KALIPUCANG","SD","Negeri","Kalipucang",135,"Girisetra"],["20211340","SD NEGERI 2 PAMOTAN","SD","Negeri","Kalipucang",51,"Majingklak"],["20211452","SD NEGERI 2 PUTRAPINGGAN","SD","Negeri","Kalipucang",54,"Dusun Bojong  Rt 02 Rw 07"],["20252971","SD NEGERI 2 TUNGGILIS","SD","Negeri","Kalipucang",91,"Dusun Cintamaju Rt 02 Rw 01"],["20211267","SD NEGERI 3 BANJARHARJA","SD","Negeri","Kalipucang",34,"Sindangkasih No 1388 Rt 09/15"],["20211095","SD NEGERI 3 CIPARAKAN","SD","Negeri","Kalipucang",85,"Karangkadawung"],["20211026","SD NEGERI 3 KALIPUCANG","SD","Negeri","Kalipucang",53,"Dusun Empangsari"],["20211289","SD NEGERI 3 PAMOTAN","SD","Negeri","Kalipucang",147,"Dusun Ciawitali RT 02 RW 07"],["20211297","SD NEGERI 3 PUTRAPINGGAN","SD","Negeri","Kalipucang",94,"Dusun Karangsari"],["20211713","SD NEGERI 3 TUNGGILIS","SD","Negeri","Kalipucang",83,"Dusun Kedungpalungpung Rt.01/Rw.04"],["20211732","SD NEGERI 4 BANJARHARJA","SD","Negeri","Kalipucang",114,"Dusun Sindangsari RT. 07 RW. 08"],["20211749","SD NEGERI 4 CIPARAKAN","SD","Negeri","Kalipucang",71,"Ciparakan RT 07 RW 02"],["20211738","SD NEGERI 4 KALIPUCANG","SD","Negeri","Kalipucang",49,"Jln. Raya Pangandaran"],["20211706","SD NEGERI 4 PAMOTAN","SD","Negeri","Kalipucang",65,"Dsn. Pamotan rt.04 rw.03"],["20211700","SD NEGERI 4 PUTRAPINGGAN","SD","Negeri","Kalipucang",79,"Jl. Lembah Putri"],["20211805","SD NEGERI 4 TUNGGILIS","SD","Negeri","Kalipucang",56,"Dusun Sirungwatang"],["20211832","SD NEGERI 5 PAMOTAN","SD","Negeri","Kalipucang",54,"Dusun Ciawitali"],["20211634","SMP NEGERI 1 KALIPUCANG","SMP","Negeri","Kalipucang",861,"Jl. Raya Kalipucang No. 247"],["20211651","SMP NEGERI 2 KALIPUCANG","SMP","Negeri","Kalipucang",95,"Jl. Jagaresmi No. 1"],["69725887","SMP NEGERI 3 KALIPUCANG","SMP","Negeri","Kalipucang",165,"Dsn. Sukasirna Desa Bagolo Kec. Kalipucang"],["20253912","SMP NEGERI SATU ATAP 1 KALIPUCANG","SMP","Negeri","Kalipucang",99,"Dusun Ciparakan"],["20270543","SMPS IT IBNU AHKAM KALIPUCANG","SMP","Swasta","Kalipucang",39,"Jl. Raya Banjarharja Kalipucang"],
+      ["20212538","SD NEGERI 1 BANGUNJAYA","SD","Negeri","Langkaplancar",83,"jl. RAYA BANGUNJAYA NO. 24"],["20251970","SD NEGERI 1 BANGUNKARYA","SD","Negeri","Langkaplancar",58,"Jl.Bangunkarya"],["20252960","SD NEGERI 1 BOJONG","SD","Negeri","Langkaplancar",145,"Jl.BOJONG"],["20212575","SD NEGERI 1 BOJONGKONDANG","SD","Negeri","Langkaplancar",81,"JL. JURAGO"],["20212491","SD NEGERI 1 CIMANGGU","SD","Negeri","Langkaplancar",164,"Jl.Cintajaya"],["20212637","SD NEGERI 1 JADIKARYA","SD","Negeri","Langkaplancar",82,"Jl.Dusun  Jajaway"],["20211547","SD NEGERI 1 JADIMULYA","SD","Negeri","Langkaplancar",64,"Jl.Dusun Cisagu RT.01/RW.03"],["20212633","SD NEGERI 1 JAYASARI","SD","Negeri","Langkaplancar",52,"Dusun Ciwilis"],["20212643","SD NEGERI 1 KARANGKAMIRI","SD","Negeri","Langkaplancar",79,"Jl.Dusun Lembursawah"],["20212591","SD NEGERI 1 LANGKAPLANCAR","SD","Negeri","Langkaplancar",93,"JL. JURAGO"],["20211431","SD NEGERI 1 MEKARWANGI","SD","Negeri","Langkaplancar",90,"Dusun Pasiragas Desa Mekarwangi"],["20212269","SD NEGERI 1 PANGKALAN","SD","Negeri","Langkaplancar",133,"DUSUN CITARUNGGANG RT 007 RW 005"],["20212451","SD NEGERI 2 BANGUNJAYA","SD","Negeri","Langkaplancar",95,"Dusun Cibunar"],["20212452","SD NEGERI 2 BANGUNKARYA","SD","Negeri","Langkaplancar",66,"Jl.Wangkalronyok"],["20212487","SD NEGERI 2 BOJONGKONDANG","SD","Negeri","Langkaplancar",75,"Dusun Cigarogol"],["20212402","SD NEGERI 2 CIMANGGU","SD","Negeri","Langkaplancar",59,"Jalan Raya Karangkamiri"],["20211371","SD NEGERI 2 JADIKARYA","SD","Negeri","Langkaplancar",72,"Dusun Karangpucung"],["20211372","SD NEGERI 2 JADIMULYA","SD","Negeri","Langkaplancar",56,"Dusun Ciranto"],["20211369","SD NEGERI 2 JAYASARI","SD","Negeri","Langkaplancar",142,"Dusun Jayasari"],["20211378","SD NEGERI 2 KARANGKAMIRI","SD","Negeri","Langkaplancar",100,"Jl.Karangkamiri"],["20211325","SD NEGERI 2 LANGKAPLANCAR","SD","Negeri","Langkaplancar",134,"Jl.Jurago"],["20211356","SD NEGERI 2 PANGKALAN","SD","Negeri","Langkaplancar",73,"Jl. Raya Pangkalan"],["20211086","SD NEGERI 3 BOJONG","SD","Negeri","Langkaplancar",75,"Jalan Dusun Karangpawitan RT 005 RW 004"],["20211088","SD NEGERI 3 BOJONGKONDANG","SD","Negeri","Langkaplancar",74,"JL. JURAGO"],["20211208","SD NEGERI 3 CIMANGGU","SD","Negeri","Langkaplancar",63,"Dusun Dukuh"],["20211040","SD NEGERI 3 JADIKARYA","SD","Negeri","Langkaplancar",54,"Jl.Dusun Lebakjero"],["20211041","SD NEGERI 3 JADIMULYA","SD","Negeri","Langkaplancar",51,"Dusun Sidikmulya"],["20211030","SD NEGERI 3 KARANGKAMIRI","SD","Negeri","Langkaplancar",75,"Jl.Cintaasih"],["20211059","SD NEGERI 3 LANGKAPLANCAR","SD","Negeri","Langkaplancar",70,"Jl.Cijalu"],["20211729","SD NEGERI 4 BANGUNJAYA","SD","Negeri","Langkaplancar",90,"Dusun Cibitung"],["20211724","SD NEGERI 4 BOJONGKONDANG","SD","Negeri","Langkaplancar",53,"Jalan Gunungengang"],["20211735","SD NEGERI 4 CIMANGGU","SD","Negeri","Langkaplancar",69,"Dusun Cisarua RT. 02 RW.03"],["20211744","SD NEGERI 4 JADIMULYA","SD","Negeri","Langkaplancar",33,"Jl. Parinenggang"],["20211740","SD NEGERI 4 KARANGKAMIRI","SD","Negeri","Langkaplancar",102,"Dusun Bangunsari"],["20211688","SD NEGERI 4 LANGKAPLANCAR","SD","Negeri","Langkaplancar",131,"Jl.Jurago"],["20211809","SD NEGERI 5 BANGUNJAYA","SD","Negeri","Langkaplancar",83,"Dusun Limusnunggal"],["20211838","SD NEGERI 5 CIMANGGU","SD","Negeri","Langkaplancar",132,"Dusun Cibeureum RT 007 RW 002"],["20211843","SD NEGERI 5 KARANGKAMIRI","SD","Negeri","Langkaplancar",64,"Jl.Sidamukti"],["20211765","SD NEGERI 6 BANGUNJAYA","SD","Negeri","Langkaplancar",39,"Dusun Cikadu RT. 03 / RW 05"],["20212251","SDN 1 SUKAMULYA","SD","Negeri","Langkaplancar",109,"DUSUN CINTAMUKTI SUKAMULYA"],["20212486","SDN 2 BOJONG","SD","Negeri","Langkaplancar",191,"Jl.Dusun Karoya"],["20211435","SDN 2 SUKAMULYA","SD","Negeri","Langkaplancar",57,"Jl.SUKASARI  RT.18 RW.08"],["69948725","SMP MAARIF NU DARUSSAADAH","SMP","Swasta","Langkaplancar",44,"CIPANCUR RT 04/04"],["20211624","SMP NEGERI 1 LANGKAPLANCAR","SMP","Negeri","Langkaplancar",209,"Jalan Raya Cigugur 94"],["20211665","SMP NEGERI 2 LANGKAPLANCAR","SMP","Negeri","Langkaplancar",136,"Jln Pasirwaru No. 33"],["20211584","SMP NEGERI 3 LANGKAPLANCAR","SMP","Negeri","Langkaplancar",167,"Langkaplancar"],["20201615","SMP NEGERI 4 LANGKAPLANCAR","SMP","Negeri","Langkaplancar",211,"Jl.Raya Bojong desa jadikarya kec. langkaplancar"],["69947563","SMP NEGERI 6 LANGKAPLANCAR","SMP","Negeri","Langkaplancar",133,"JL RAYA BUNGUR RAYA"],["20252996","SMP NEGERI SATU ATAP 1 LANGKAPLANCAR","SMP","Negeri","Langkaplancar",100,"Dusun Cintamukti RT 06 / 03"],["69725889","SMPN 5 LANGKAPLANCAR","SMP","Negeri","Langkaplancar",103,"JLN. RAYA KARANGKAMIRI DUSUN CICEURI RT. 06 RW. 02"],["20269391","SMPS PLUS MA ARIF NU LANGKAPLANCAR","SMP","Swasta","Langkaplancar",56,"Jl. Pangkalan Desa Pangkalan Kec. Langkaplancar"],
+      ["20212642","SD NEGERI 1 JANGRAGA","SD","Negeri","Mangunjaya",148,"Jl.Jangraga"],["20212650","SD NEGERI 1 KERTAJAYA","SD","Negeri","Mangunjaya",120,"Jl.Bendung Manganti No.566 Cogekan"],["20212256","SD NEGERI 1 SINDANGJAYA","SD","Negeri","Mangunjaya",94,"Dusun Hegarmanah RT.16 RW.04"],["20213185","SD NEGERI 2 KERTAJAYA","SD","Negeri","Mangunjaya",143,"Jl. Bendung Manganti No. 549 Dusun Cogekan 008/003"],["20211322","SD NEGERI 2 MANGUNJAYA","SD","Negeri","Mangunjaya",65,"Dusun Sindang  No.104"],["20211473","SD NEGERI 2 SINDANGJAYA","SD","Negeri","Mangunjaya",51,"Jl.Babakan,Sindangjaya,Mangunjaya"],["20211421","SD NEGERI 2 SUKAMAJU","SD","Negeri","Mangunjaya",168,"Dusun Sukamaju"],["20211043","SD NEGERI 3 JANGRAGA","SD","Negeri","Mangunjaya",59,"Jln. Pajamben"],["20211215","SD NEGERI 3 SINDANGJAYA","SD","Negeri","Mangunjaya",77,"Jl.Dusun Kersaratu No.65"],["20211257","SD NEGERI 3 SUKAMAJU","SD","Negeri","Mangunjaya",152,"Jl. Mangunjaya No.458"],["20211736","SD NEGERI 4 JANGRAGA","SD","Negeri","Mangunjaya",75,"Dusun Kamandilan Rt 04 Rw 01"],["20211671","SD NEGERI 4 MANGUNJAYA","SD","Negeri","Mangunjaya",280,"Jl.Desa Mangunjaya"],["20211711","SD NEGERI 4 SINDANGJAYA","SD","Negeri","Mangunjaya",51,"Jl.Cirapuan"],["20211820","SD NEGERI 4 SUKAMAJU","SD","Negeri","Mangunjaya",115,"Jl.Mangunjaya No.336"],["20211830","SD NEGERI 5 MANGUNJAYA","SD","Negeri","Mangunjaya",107,"Jl.Dusun Poris No.57"],["20211771","SD NEGERI 5 SINDANGJAYA","SD","Negeri","Mangunjaya",56,"Jl.Cirapuan Rt 39/10"],["20212235","SDN 1 SUKAMAJU","SD","Negeri","Mangunjaya",112,"Jl.Mangunjaya No 340 Dusun Bunisinga"],["20211625","SMP NEGERI 1 MANGUNJAYA","SMP","Negeri","Mangunjaya",690,"Jl Mangunjaya No 565"],["20211579","SMP NEGERI 2 MANGUNJAYA","SMP","Negeri","Mangunjaya",216,"Jl. Desa Sindangjaya"],["70045983","SMP PLUS ASSABAQ","SMP","Swasta","Mangunjaya",49,"DUSUN PORIS RT 12 RW 02"],["70009377","SMP TERPADU AL MUHAIMIN","SMP","Swasta","Mangunjaya",35,"DUSUN BABAKAN RT 07 RW 02"],
+      ["20252327","SD NEGERI 1 BOJONGSARI","SD","Negeri","Padaherang",34,"Dusun Cipari Rt 02 Rw 07"],["20212561","SD NEGERI 1 CIBOGO","SD","Negeri","Padaherang",115,"Dusun Cibeureum Rt.06 / Rw.02"],["20252425","SD NEGERI 1 CIGANJENG","SD","Negeri","Padaherang",100,"Dusun Cihideung"],["20212644","SD NEGERI 1 KARANGMULYA","SD","Negeri","Padaherang",137,"DUSUN SAMBONG RT 19 RW 09"],["20252334","SD NEGERI 1 KARANGSARI","SD","Negeri","Padaherang",144,"Dusun Nagrak"],["20212665","SD NEGERI 1 KEDUNGWULUH","SD","Negeri","Padaherang",117,"Dsn Kedungwuluh Rt.03 Rw. 01"],["20212584","SD NEGERI 1 MARUYUNGSARI","SD","Negeri","Padaherang",114,"Dusun Anggaraksan  Rt/031 Rw/013"],["20212611","SD NEGERI 1 PADAHERANG","SD","Negeri","Padaherang",88,"Dusun Sukarenah"],["20212604","SD NEGERI 1 PALEDAH","SD","Negeri","Padaherang",74,"Neglasari Rt.40/13"],["20212273","SD NEGERI 1 PANYUTRAN","SD","Negeri","Padaherang",76,"Dusun Balater"],["20212276","SD NEGERI 1 PASIRGEULIS","SD","Negeri","Padaherang",110,"Dusun Pasirgeulis"],["20252337","SD NEGERI 1 SINDANGWANGI","SD","Negeri","Padaherang",73,"Dusun Balater"],["20263141","SD NEGERI 1 SUKANAGARA","SD","Negeri","Padaherang",145,"Dusun Sukanagara 21 / 05"],["20252416","SD NEGERI 2 BOJONGSARI","SD","Negeri","Padaherang",49,"Dusun Nanggewer Rt 01 Rw 09"],["20252417","SD NEGERI 2 CIGANJENG","SD","Negeri","Padaherang",126,"Dusun Pasar"],["20211379","SD NEGERI 2 KARANGMULYA","SD","Negeri","Padaherang",122,"Dusun Karangmulya Rt 05 Rw 03"],["20252339","SD NEGERI 2 KARANGSARI","SD","Negeri","Padaherang",231,"Dusun Cipicung RT. 17 RW. 09"],["20211390","SD NEGERI 2 KEDUNGWULUH","SD","Negeri","Padaherang",106,"Rt.19 Rw.07 Dusun Babakanjaya"],["20211318","SD NEGERI 2 MARUYUNGSARI","SD","Negeri","Padaherang",113,"Dusun Maruyungsari  Rt/12 Rw/06"],["20211347","SD NEGERI 2 PADAHERANG","SD","Negeri","Padaherang",133,"Jln Raya Padaherang No.535 Rt.11/02"],["20211336","SD NEGERI 2 PALEDAH","SD","Negeri","Padaherang",112,"Dusun Mekarjaya"],["20211460","SD NEGERI 2 PANYUTRAN","SD","Negeri","Padaherang",79,"Dusun Cinangka"],["20211463","SD NEGERI 2 PASIRGEULIS","SD","Negeri","Padaherang",94,"Dusun Pangasinan RT. 18 RW. 05"],["20211413","SD NEGERI 2 SINDANGWANGI","SD","Negeri","Padaherang",230,"Dusun Kawarasan 31/06"],["20263152","SD NEGERI 2 SUKANAGARA","SD","Negeri","Padaherang",98,"Jl. Sindangrasa Rt.016 Rw.004"],["20252368","SD NEGERI 3 BOJONGSARI","SD","Negeri","Padaherang",77,"Dusun Babakanjaya Rt 02 Rw 02"],["70002229","SD NEGERI 3 KARANGMULYA","SD","Negeri","Padaherang",61,"Dusun Pangolahan RT 07 RW 4"],["20263154","SD NEGERI 3 KARANGPAWITAN","SD","Negeri","Padaherang",98,"Dusun Sindangratu Rt 36 Rw 11"],["20211060","SD NEGERI 3 KEDUNGWULUH","SD","Negeri","Padaherang",62,"Rt.26 Rw.10 Dusun Cibuntu"],["20211283","SD NEGERI 3 MARUYUNGSARI","SD","Negeri","Padaherang",64,"Dusun Mekarsari  Rt/35  Rw/10"],["20211274","SD NEGERI 3 PADAHERANG","SD","Negeri","Padaherang",176,"Dusun Padaherang"],["20211275","SD NEGERI 3 PALEDAH","SD","Negeri","Padaherang",96,"Jalan Bendung Manganti No 168 Dsn Paledah Rt 04/02"],["20211307","SD NEGERI 3 PANYUTRAN","SD","Negeri","Padaherang",73,"DUSUN PANANGGAPAN RT 13 RW 03"],["20211301","SD NEGERI 3 PASIRGEULIS","SD","Negeri","Padaherang",67,"Jln Jangraga No 178 Dusun Gerewing Rt 14 Rw 04"],["20252370","SD NEGERI 3 SUKANAGARA","SD","Negeri","Padaherang",138,"Dusun Sentul Rt 006 Rw 002"],["20211743","SD NEGERI 4 KARANGPAWITAN","SD","Negeri","Padaherang",105,"Dusun Patinggen I Rt05/rw01"],["20211672","SD NEGERI 4 MARUYUNGSARI","SD","Negeri","Padaherang",91,"Dusun Tarisi  Rt 05/ Rw 02"],["20211703","SD NEGERI 4 PADAHERANG","SD","Negeri","Padaherang",108,"Dusun Burujul Rt08 Rw06"],["20211704","SD NEGERI 4 PALEDAH","SD","Negeri","Padaherang",90,"Dusun Cibadak Rt 23 Rw 08"],["20252371","SD NEGERI 4 SUKANAGARA","SD","Negeri","Padaherang",95,"Dusun Sukasari"],["20252424","SD NEGERI 5 SUKANAGARA","SD","Negeri","Padaherang",84,"Dusun Sukajadi Rt 30/08"],["20212659","SDN 1 KARANGPAWITAN","SD","Negeri","Padaherang",135,"KARANGPAWITAN"],["20211394","SDN 2 KARANGPAWITAN","SD","Negeri","Padaherang",105,"DUSUN HARJARESIK"],["20263158","SDN 5 KARANGPAWITAN","SD","Negeri","Padaherang",90,"JL. Paledah No. 34"],["69950605","SMP DHARMA KSATRIA","SMP","Swasta","Padaherang",84,"DUSUN PATINGGEN 2 RT 20 RW 05 KECAMATAN PADAHERANG KABUPATEN PANGANDARAN"],["69946808","SMP MAARIF NU NURUL QURAN RANCAPASUNG","SMP","Swasta","Padaherang",42,"DUSUN  GEREWING  RT 25 RW 03"],["20211626","SMP NEGERI 1 PADAHERANG","SMP","Negeri","Padaherang",826,"Jalan Si Kabayan Babakan Pikiran rakyat"],["20253044","SMP NEGERI 2 PADAHERANG","SMP","Negeri","Padaherang",519,"Jl. Raya Pangandaran Ds.Sindangwangi Kec.Padaherang Kab.Pangandaran"],["20211585","SMP NEGERI 3 PADAHERANG","SMP","Negeri","Padaherang",125,"Jl. BENDUNG MANGANTI"],["20211616","SMP NEGERI 4 PADAHERANG","SMP","Negeri","Padaherang",363,"Jl. Perintis"],["20211611","SMP NEGERI 5 PADAHERANG","SMP","Negeri","Padaherang",271,"Jl. Sukanagara no. 60 Rt 20 / 05"],["20263220","SMP NEGERI 6 PADAHERANG","SMP","Negeri","Padaherang",99,"Desa Panyutran Kec. Padaherang"],["70056785","SMP PLUS MANBAUL HUDA","SMP","Swasta","Padaherang",156,"Jl. Raya Pangandaran, Dusun Karanghonje RT 17 RW 07 Desa Sindangwangi Kecamatan"],["20253047","SMP TERPADU MAFATIHUL HUDA","SMP","Swasta","Padaherang",131,"Jln. Paledah No. 26"],
+      ["70061141","SD Green School Bina Bangsa Pangandaran","SD","Swasta","Pangandaran",34,"Dsn. Bojongjati, RT 01/RW 06"],["70029144","SD MAARIF AL-BAROKAH","SD","Swasta","Pangandaran",167,"DUSUN BOJONGJATI RT 01 RW 04"],["70029663","SD MERAIH BINTANG","SD","Swasta","Pangandaran",164,"JL. PAMUGARAN RT 05 RW 02"],["20212543","SD NEGERI 1 BABAKAN","SD","Negeri","Pangandaran",462,"Jl Raya Babakan No 217"],["20212257","SD NEGERI 1 PANGANDARAN","SD","Negeri","Pangandaran",249,"Jalan Kaum No 08 Pangandaran"],["20212260","SD NEGERI 1 PURBAHAYU","SD","Negeri","Pangandaran",75,"Jl. PAGERGUNUNG NO.70"],["20212285","SD NEGERI 1 SIDOMULYO","SD","Negeri","Pangandaran",111,"Jl.sidomulyo No. 160 RT01/03"],["20212465","SD NEGERI 1 WONOHARJO","SD","Negeri","Pangandaran",91,"Jalan Raya wonoharjo No. 203"],["20212446","SD NEGERI 2 BABAKAN","SD","Negeri","Pangandaran",198,"Dusun Bojongkarekes"],["20211341","SD NEGERI 2 PANANJUNG","SD","Negeri","Pangandaran",129,"Jl. Baru Karangsalam RT.001/RW.001"],["20211343","SD NEGERI 2 PANGANDARAN","SD","Negeri","Pangandaran",213,"Jln. Kidang Pananjung No. 20"],["20211448","SD NEGERI 2 PURBAHAYU","SD","Negeri","Pangandaran",68,"JL. Pasir Angin"],["20211478","SD NEGERI 2 SIDOMULYO","SD","Negeri","Pangandaran",99,"Jln. Bantarkalong No.30"],["20211304","SD NEGERI 3 PANGANDARAN","SD","Negeri","Pangandaran",174,"Jl. Kidang Pananjung No.18 RT 04 RW 08"],["20211294","SD NEGERI 3 PURBAHAYU","SD","Negeri","Pangandaran",75,"Jl Sukahurip No.74 Dusun Sukamanah"],["20211224","SD NEGERI 3 SIDOMULYO","SD","Negeri","Pangandaran",89,"Jln. Bantarkalong No 108 Rt. 04 Rw. 11"],["20211727","SD NEGERI 3 WONOHARJO","SD","Negeri","Pangandaran",293,"Jl. Ampel Kuning N0.297"],["20211728","SD NEGERI 4 BABAKAN","SD","Negeri","Pangandaran",186,"Jalan Raya Banjar No.96"],["20211708","SD NEGERI 4 PANGANDARAN","SD","Negeri","Pangandaran",107,"Jalan Kidang Pananjung No.05"],["20211699","SD NEGERI 4 SIDOMULYO","SD","Negeri","Pangandaran",56,"Pasirkored Rt.01 Rw.17"],["20211807","SD NEGERI 4 WONOHARJO","SD","Negeri","Pangandaran",218,"Jln Siliwangi No 46 Kedungrejo Rt. 01 Rw. 01"],["20211801","SD NEGERI 5 PANGANDARAN","SD","Negeri","Pangandaran",127,"Jl. Sumardi No. 18"],["20211761","SD NEGERI 6 PANGANDARAN","SD","Negeri","Pangandaran",244,"Jalan Katapang Doyong No. 33"],["20211543","SD NEGERI PAGERGUNUNG","SD","Negeri","Pangandaran",149,"Jln. Sukamelang No.234 Dusun Bojongaren Desa Pagergunung"],["69863927","SDN 1 SUKAHURIP","SD","Negeri","Pangandaran",81,"Dusun Bengkekan"],["20211410","SDN 2 SUKAHURIP","SD","Negeri","Pangandaran",52,"Dusun Cikulu RT 03 RW 03"],["20211258","SDN 3 SUKAHURIP","SD","Negeri","Pangandaran",13,"dsn cicurug RT03/RW01"],["20211766","SDN 5 WONOHARJO","SD","Negeri","Pangandaran",323,"Jl. Bojong Gebang"],["69973810","SMP AL AMIN PANGANDARAN","SMP","Swasta","Pangandaran",70,"Komplek PP AL AMIN, PPondoklombok RT.02/08"],["20211514","SMP MUHAMMADIYAH PANGANDARAN","SMP","Swasta","Pangandaran",53,"Jl. Merdeka No. 27"],["20211629","SMP NEGERI 1 PANGANDARAN","SMP","Negeri","Pangandaran",1043,"Jalan Merdeka Nomor 321"],["20211593","SMP NEGERI 2 PANGANDARAN","SMP","Negeri","Pangandaran",341,"Jalan Sukahurip No. 35 Pangandaran"],["20211587","SMP NEGERI 3 PANGANDARAN","SMP","Negeri","Pangandaran",243,"Jalan Karanganyar"],["20268168","SMPS MIFTAHUL HUDA MUSRI PANGANDARAN","SMP","Swasta","Pangandaran",58,"Jln. Raya Babakan No. 60 Kecamatan Pangandaran"],["20263225","SMPS PLUS MA ARIF NU PANGANDARAN","SMP","Swasta","Pangandaran",57,"Jl. Bani Husen No. 20 Wonoharjo"],
+      ["70030403","SD IT IBADURRAHMAN PANGANDARAN","SD","Swasta","Parigi",232,"Dusun Girijaya RT 02 RW 03"],["20252254","SD NEGERI 1 CIBENDA","SD","Negeri","Parigi",173,"Jl. Raya  Cibenda NO.168"],["20252255","SD NEGERI 1 CILIANG","SD","Negeri","Parigi",152,"Jalan Raya Ciliang Nomor 622 Desa Ciliang Kec. Parigi Kab. Pangandaran"],["20252219","SD NEGERI 1 CINTAKARYA","SD","Negeri","Parigi",120,"Jl.Cintaratu No.400"],["20252257","SD NEGERI 1 CINTARATU","SD","Negeri","Parigi",145,"Jl.Cintaratu No.88 Dusun Bontos"],["20212631","SD NEGERI 1 KARANGBENDA","SD","Negeri","Parigi",188,"Jalan Raya Karangbenda No. 164"],["20252258","SD NEGERI 1 KARANGJALADRI","SD","Negeri","Parigi",197,"Dusun Astamaya no. 409"],["20212274","SD NEGERI 1 PARIGI","SD","Negeri","Parigi",180,"Jalan Mesjid Al-Falah Rt.02 Rw.02 Parigi"],["20252261","SD NEGERI 2 CIBENDA","SD","Negeri","Parigi",152,"Jl. Raya Cijulang No.126 Dusun Budiasih"],["20252262","SD NEGERI 2 CILIANG","SD","Negeri","Parigi",54,"Jalan Pasirlimus"],["20211570","SD NEGERI 2 CINTAKARYA","SD","Negeri","Parigi",71,"Jl.Cigugur No.323"],["20211364","SD NEGERI 2 KARANGBENDA","SD","Negeri","Parigi",20,"Jl. Raya cigugur no.572"],["20211365","SD NEGERI 2 KARANGJALADRI","SD","Negeri","Parigi",229,"jalan Bojongsalawe No 56"],["20252265","SD NEGERI 2 PARAKANMANGGU","SD","Negeri","Parigi",52,"Dusun Cimanggu"],["20211461","SD NEGERI 2 PARIGI","SD","Negeri","Parigi",93,"JL.Siliwangi No 12"],["20252266","SD NEGERI 2 SELASARI","SD","Negeri","Parigi",68,"Dusun Cikawung"],["20252267","SD NEGERI 3 CIBENDA","SD","Negeri","Parigi",101,"Jl.SILIWANGI NO.242 DUSUN PATROL"],["20252268","SD NEGERI 3 CINTAKARYA","SD","Negeri","Parigi",92,"Jalan Karangkamulyan No. 57"],["20211201","SD NEGERI 3 CINTARATU","SD","Negeri","Parigi",102,"Jl.Cintaratu No.98"],["20211028","SD NEGERI 3 KARANGBENDA","SD","Negeri","Parigi",94,"JL.Raya Cigugur No.449"],["20252269","SD NEGERI 3 PARAKANMANGGU","SD","Negeri","Parigi",57,"Jl.Raya Cigugur No.664"],["20252270","SD NEGERI 3 SELASARI","SD","Negeri","Parigi",60,"Jl.Karangmukti, Rt 05 Rw 08"],["20252271","SD NEGERI 4 CIBENDA","SD","Negeri","Parigi",123,"Dusun Sinargalih"],["20252272","SD NEGERI 4 KARANGBENDA","SD","Negeri","Parigi",97,"DUSUN KEMPLUNG"],["20211739","SD NEGERI 4 KARANGJALADRI","SD","Negeri","Parigi",118,"Jln. Buniayu NO 277"],["20252273","SD NEGERI 4 SELASARI","SD","Negeri","Parigi",45,"Jl.Pepedan No.594"],["20252275","SD NEGERI 5 CIBENDA","SD","Negeri","Parigi",128,"Jl.Cipepean No.07 Dusun Sucen"],["20252274","SD NEGERI 5 SELASARI","SD","Negeri","Parigi",72,"Jl. Cikohol No.1041 Dusun Tenjosari"],["20252276","SD NEGERI 6 SELASARI","SD","Negeri","Parigi",38,"Jl.Dusun Banjarsari"],["20252259","SD Negeri 1 Parakanmanggu","SD","Negeri","Parigi",73,"Jl.Raya Cigugur No.597"],["20211308","SD Negeri 3 Parigi","SD","Negeri","Parigi",37,"Dusun Cijalu"],["20212573","SDN 1 Bojong","SD","Negeri","Parigi",66,"JALAN KARANGNANGKA No.23"],["20252260","SDN 1 SELASARI","SD","Negeri","Parigi",42,"JL.SELASARI NO.79"],["20211790","SDN 2 BOJONG","SD","Negeri","Parigi",89,"Jl.Raya Bojong No 19"],["20252264","SDN 2 CINTARATU","SD","Negeri","Parigi",99,"JALAN CINTARATU N0. 477"],["69929245","SMP  IT CIBENDA","SMP","Swasta","Parigi",21,"JL. Raya Cijulang No 66 Cibenda Parigi"],["20211643","SMP NEGERI 1 PARIGI","SMP","Negeri","Parigi",939,"Jl. Raya Timur Parigi No.427"],["20211596","SMP NEGERI 2 PARIGI","SMP","Negeri","Parigi",567,"Jln. Raya Cintaratu No. 52"],["20253103","SMP TERPADU JAMANIS","SMP","Swasta","Parigi",315,"Jl. Cigugur Km. 03 Pasirkiara RT01 RW011 Parigi 46393"],["20252596","SMPN SATU ATAP PARIGI","SMP","Negeri","Parigi",97,"Jl.cikohkol no. 1041"],["20270892","SMPS PLUS MA ARIF NU PARIGI","SMP","Swasta","Parigi",91,"Jl. Cintaratu Km. 03"],
+      ["20252235","SD NEGERI 1 CIKALONG","SD","Negeri","Sidamulih",136,"jl. Desa cikalong NO. 70"],["20212508","SD NEGERI 1 CIKEMBULAN","SD","Negeri","Sidamulih",196,"Jl. Raya Cijulang No. 267"],["20252314","SD NEGERI 1 KALIJATI","SD","Negeri","Sidamulih",229,"Jl. Karanganyar No. 127"],["20212603","SD NEGERI 1 PAJATEN","SD","Negeri","Sidamulih",133,"jl. Pajaten RT.03 RW.02"],["20212283","SD NEGERI 1 SIDAMULIH","SD","Negeri","Sidamulih",151,"Jln.Karangsari no. 153 Sidamulih"],["20252286","SD NEGERI 2 CIKALONG","SD","Negeri","Sidamulih",103,"JL. Cegak Dusun Citembong RT 002 RW 001 Desa Cikalong"],["20252096","SD NEGERI 2 CIKEMBULAN","SD","Negeri","Sidamulih",178,"Jl Raya Cijulang No.95 Dusun Cikangkung"],["20252315","SD NEGERI 2 KALIJATI","SD","Negeri","Sidamulih",135,"Dusun Karanganyar RT 01 RW 01"],["20252098","SD NEGERI 2 KERSARATU","SD","Negeri","Sidamulih",64,"jl. Cibodas RT.005 RW.003 Desa Kersaratu"],["20252099","SD NEGERI 2 PAJATEN","SD","Negeri","Sidamulih",113,"DUSUN TARIKOLOT"],["20252101","SD NEGERI 2 SIDAMULIH","SD","Negeri","Sidamulih",120,"jl. cikalong NO. 27  Sidamulih"],["20252102","SD NEGERI 2 SUKARESIK","SD","Negeri","Sidamulih",86,"JL. Raya Cijulang"],["20252946","SD NEGERI 3 KERSARATU","SD","Negeri","Sidamulih",45,"Jl Pamuntuan Dusun Cilempung"],["20252236","SD NEGERI 3 PAJATEN","SD","Negeri","Sidamulih",46,"Dusun Belengbeng RT.06 RW.03"],["20252103","SD NEGERI 3 SIDAMULIH","SD","Negeri","Sidamulih",69,"JL. KARANGHONJE NO.51 RT.05 RW.06"],["20252237","SD NEGERI 4 CIKEMBULAN","SD","Negeri","Sidamulih",131,"JL. PASIRSEUTI NO. 27"],["20212656","SD Negeri 1 Kersaratu","SD","Negeri","Sidamulih",52,"jl. kamojing 252"],["20212254","SDN 1 SUKARESIK","SD","Negeri","Sidamulih",210,"JL. RAYA CIJULANG NO.53"],["20253102","SMP NEGERI 1 SIDAMULIH","SMP","Negeri","Sidamulih",545,"Jln. Sidamulih No.26"],["20252984","SMP NEGERI 2 SIDAMULIH","SMP","Negeri","Sidamulih",371,"Jl. RAYA CIJULANG KM 07 DS. SUKARESIK KEC. SIDAMULIH"],["20253310","SMP NEGERI SATU ATAP I SIDAMULIH","SMP","Negeri","Sidamulih",211,"Jl. Karanganyar No.127 Kalijati"]
+    ];
+
+    // Normalized Master Objects & Map by NPSN
+    const MASTER_SEKOLAH = MASTER_SEKOLAH_RAW.map(([npsn, nama, jenjang, status, kecamatan, siswa, alamat]) => ({
+      npsn, nama, jenjang, status, kecamatan, siswa, alamat
+    }));
+    const MASTER_BY_NPSN = new Map(MASTER_SEKOLAH.map(s => [s.npsn, s]));
+
+    const KECAMATAN_LIST = [
+      'Cigugur', 'Cijulang', 'Cimerak', 'Kalipucang', 'Langkaplancar',
+      'Mangunjaya', 'Padaherang', 'Pangandaran', 'Parigi', 'Sidamulih'
+    ];
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'pangandaran-ssh-2027';
+    const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+    const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+    // App State
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let suratMap = new Map(); // npsn -> surat doc
+    let usulanList = [];
+    let selectedIds = new Set();
+    let parsedImportItems = [];
+    let selectedImportSchool = null;
+    let sekolahPage = 1;
+
+    // State for Menu Baru: Input Usulan Sekolah
+    let selectedInputSchool = null;
+    let draftItems = [];
+    let draftTempImages = { ss1: '', ss2: '', hps: '' };
+
+    // ==================== INIT DROPDOWNS & FIREBASE ====================
+    function initStaticUI() {
+      ['filter-kecamatan', 'sek-filter-kecamatan'].forEach(id => {
+        const el = document.getElementById(id);
+        KECAMATAN_LIST.forEach(kec => {
+          const opt = document.createElement('option');
+          opt.value = kec;
+          opt.textContent = kec;
+          el.appendChild(opt);
+        });
+      });
+
+      // Populate Manual Item Modal school selector (all 344 sorted)
+      const itmSel = document.getElementById('itm-npsn');
+      const sorted = [...MASTER_SEKOLAH].sort((a, b) => a.nama.localeCompare(b.nama));
+      itmSel.innerHTML = sorted.map(s =>
+        `<option value="${s.npsn}">[${s.npsn}] ${escapeHtml(s.nama)} (${s.kecamatan})</option>`
+      ).join('');
+    }
+
+    async function initFirebase() {
+      const dot = document.getElementById('sync-dot');
+      const text = document.getElementById('sync-text');
+
+      if (!firebaseConfig) {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
+        text.textContent = 'Konfigurasi Firebase tidak ditemukan';
+        renderAllViews();
+        return;
+      }
+
+      try {
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        // RULE 3: Auth Before Queries
+        if (initialAuthToken) {
+          const cred = await signInWithCustomToken(auth, initialAuthToken);
+          currentUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        }
+
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+        text.textContent = 'Database Cloud Tersinkronisasi';
+        document.getElementById('header-sync-dot').className = 'w-2 h-2 rounded-full bg-emerald-500';
+        document.getElementById('header-sync-label').textContent = 'Firestore Aktif';
+
+        subscribeRealtimeData();
+      } catch (err) {
+        console.error('Firebase init error:', err);
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
+        text.textContent = 'Gagal terhubung ke Cloud';
+        document.getElementById('header-sync-dot').className = 'w-2 h-2 rounded-full bg-rose-500';
+        document.getElementById('header-sync-label').textContent = 'Offline';
+        showToast('Gagal menghubungkan database cloud');
+        renderAllViews();
+      }
+    }
+
+    // RULE 1: Strict Paths
+    function getSuratCol() {
+      return collection(db, 'artifacts', appId, 'public', 'data', 'surat_sekolah');
+    }
+    function getUsulanCol() {
+      return collection(db, 'artifacts', appId, 'public', 'data', 'usulan_ssh');
+    }
+
+    function subscribeRealtimeData() {
+      if (!currentUser || !db) return;
+
+      onSnapshot(getSuratCol(), (snap) => {
+        suratMap = new Map();
+        snap.docs.forEach(d => {
+          const data = d.data();
+          suratMap.set(data.npsn || d.id, { id: d.id, ...data });
+        });
+        renderAllViews();
+      }, (err) => {
+        console.error('Snapshot surat_sekolah error:', err);
+        showToast('Gagal memuat metadata surat sekolah');
+      });
+
+      onSnapshot(getUsulanCol(), (snap) => {
+        usulanList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        usulanList.sort((a, b) => (b.updated_at || '').localeCompare(a.updated_at || ''));
+        renderAllViews();
+      }, (err) => {
+        console.error('Snapshot usulan_ssh error:', err);
+        showToast('Gagal memuat data usulan');
+      });
+    }
+
+    // Helper: Check if a school has submitted (either has items or surat)
+    function getSubmittedNpsnSet() {
+      const set = new Set();
+      usulanList.forEach(i => { if (i.npsn) set.add(String(i.npsn)); });
+      suratMap.forEach((v, k) => { if (v.nomor_surat || v.link_spreadsheet) set.add(String(k)); });
+      return set;
+    }
+
+    function renderAllViews() {
+      document.getElementById('badge-master-count').textContent = usulanList.length;
+      document.getElementById('badge-sekolah-count').textContent = MASTER_SEKOLAH.length;
+      document.getElementById('header-total-usulan').textContent = `${usulanList.length} Usulan`;
+      populateMasterSekolahFilter();
+      renderDashboard();
+      renderMasterTable();
+      renderSekolahTable();
+      lucide.createIcons();
+    }
+
+    function populateMasterSekolahFilter() {
+      const sel = document.getElementById('filter-sekolah');
+      const cur = sel.value;
+      const submittedNpsns = [...new Set(usulanList.map(i => i.npsn).filter(Boolean))];
+      sel.innerHTML = '<option value="">Semua Sekolah Pengusul</option>';
+      submittedNpsns.forEach(npsn => {
+        const s = MASTER_BY_NPSN.get(npsn);
+        const label = s ? `${s.nama} (${npsn})` : npsn;
+        const opt = document.createElement('option');
+        opt.value = npsn;
+        opt.textContent = label;
+        sel.appendChild(opt);
+      });
+      sel.value = cur;
+    }
+
+    // ==================== TAB 1: DASHBOARD ====================
+    function renderDashboard() {
+      const totalSekolah = MASTER_SEKOLAH.length;
+      const totalSD = MASTER_SEKOLAH.filter(s => s.jenjang === 'SD').length;
+      const totalSMP = MASTER_SEKOLAH.filter(s => s.jenjang === 'SMP').length;
+      const submittedSet = getSubmittedNpsnSet();
+      const sudahUsul = MASTER_SEKOLAH.filter(s => submittedSet.has(s.npsn)).length;
+      const pctPartisipasi = totalSekolah > 0 ? ((sudahUsul / totalSekolah) * 100).toFixed(1) : '0.0';
+
+      const totalItem = usulanList.length;
+      const disetujui = usulanList.filter(i => i.status_verifikasi === 'Disetujui').length;
+      const pending = usulanList.filter(i => !i.status_verifikasi || i.status_verifikasi === 'Pending').length;
+      const revTolak = usulanList.filter(i => i.status_verifikasi === 'Revisi' || i.status_verifikasi === 'Ditolak').length;
+      const totalHps = usulanList.reduce((acc, i) => acc + (Number(i.hps) || 0), 0);
+
+      document.getElementById('kpi-total-sekolah').textContent = totalSekolah;
+      document.getElementById('kpi-jenjang-detail').textContent = `${totalSD} SD • ${totalSMP} SMP`;
+      document.getElementById('kpi-sudah-usul').textContent = sudahUsul;
+      document.getElementById('kpi-partisipasi').textContent = `${pctPartisipasi}% partisipasi`;
+      document.getElementById('kpi-total-item').textContent = totalItem;
+      document.getElementById('kpi-total-hps').textContent = 'Total HPS: ' + formatRupiah(totalHps);
+      document.getElementById('kpi-disetujui').textContent = disetujui;
+      document.getElementById('kpi-pending-all').textContent = pending + revTolak;
+      document.getElementById('kpi-pending-detail').textContent = `${pending} Pending • ${revTolak} Rev/Tolak`;
+
+      // Tabel 10 Kecamatan
+      const tbody = document.getElementById('kecamatan-summary-tbody');
+      tbody.innerHTML = KECAMATAN_LIST.map(kec => {
+        const sekKec = MASTER_SEKOLAH.filter(s => s.kecamatan === kec);
+        const sdCount = sekKec.filter(s => s.jenjang === 'SD').length;
+        const smpCount = sekKec.filter(s => s.jenjang === 'SMP').length;
+        const sudah = sekKec.filter(s => submittedSet.has(s.npsn)).length;
+        const belum = sekKec.length - sudah;
+        const pct = sekKec.length > 0 ? Math.round((sudah / sekKec.length) * 100) : 0;
+        const itemsKec = usulanList.filter(i => i.kecamatan === kec);
+        const appKec = itemsKec.filter(i => i.status_verifikasi === 'Disetujui').length;
+
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="px-4 py-3 font-bold text-slate-800">${kec}</td>
+            <td class="px-4 py-3 text-center">
+              <span class="font-bold text-slate-800">${sekKec.length}</span>
+              <span class="text-[11px] text-slate-500">(${sdCount} SD, ${smpCount} SMP)</span>
+            </td>
+            <td class="px-4 py-3 text-center font-bold text-emerald-700">${sudah}</td>
+            <td class="px-4 py-3 text-center text-slate-500">${belum}</td>
+            <td class="px-4 py-3">
+              <div class="flex items-center gap-2">
+                <div class="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="bg-emerald-500 h-full rounded-full" style="width:${pct}%"></div>
+                </div>
+                <span class="text-[11px] font-bold text-slate-700 w-9 text-right">${pct}%</span>
+              </div>
+            </td>
+            <td class="px-4 py-3 text-center font-semibold text-slate-700">${itemsKec.length}</td>
+            <td class="px-4 py-3 text-center font-bold text-emerald-700">${appKec}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // ==================== TAB 2: MASTER REKAP & VERIFIKASI ====================
+    window.renderMasterTable = () => {
+      const q = (document.getElementById('filter-search').value || '').toLowerCase().trim();
+      const fKec = document.getElementById('filter-kecamatan').value;
+      const fJen = document.getElementById('filter-jenjang').value;
+      const fStat = document.getElementById('filter-status').value;
+      const fNpsn = document.getElementById('filter-sekolah').value;
+      const showDup = document.getElementById('toggle-duplicates').checked;
+
+      // Duplicate detection across schools
+      const uraianSchools = {};
+      usulanList.forEach(item => {
+        const key = (item.uraian || '').toLowerCase().trim();
+        if (!key) return;
+        if (!uraianSchools[key]) uraianSchools[key] = new Set();
+        uraianSchools[key].add(item.npsn || item.nama_sekolah);
+      });
+
+      let filtered = usulanList.filter(item => {
+        const matchQ = !q ||
+          (item.uraian || '').toLowerCase().includes(q) ||
+          (item.spesifikasi || '').toLowerCase().includes(q) ||
+          (item.kode_rekening || '').toLowerCase().includes(q) ||
+          (item.npsn || '').toLowerCase().includes(q) ||
+          (item.nama_sekolah || '').toLowerCase().includes(q);
+        const matchKec = !fKec || item.kecamatan === fKec;
+        const matchJen = !fJen || item.jenjang === fJen;
+        const matchStat = !fStat || (item.status_verifikasi || 'Pending') === fStat;
+        const matchNpsn = !fNpsn || item.npsn === fNpsn;
+        const isDup = uraianSchools[(item.uraian || '').toLowerCase().trim()]?.size > 1;
+        return matchQ && matchKec && matchJen && matchStat && matchNpsn && (!showDup || isDup);
+      });
+
+      if (showDup) {
+        filtered.sort((a, b) => (a.uraian || '').localeCompare(b.uraian || ''));
+      }
+
+      const tbody = document.getElementById('master-tbody');
+      const empty = document.getElementById('master-empty');
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+        updateBulkBar();
+        return;
+      }
+
+      empty.classList.add('hidden');
+      tbody.innerHTML = filtered.map(item => {
+        const isDup = uraianSchools[(item.uraian || '').toLowerCase().trim()]?.size > 1;
+        const status = item.status_verifikasi || 'Pending';
+        const checked = selectedIds.has(item.id) ? 'checked' : '';
+        return `
+          <tr class="${isDup ? 'bg-amber-50/70' : 'hover:bg-slate-50'} transition">
+            <td class="px-3 py-3 text-center">
+              <input type="checkbox" ${checked} onchange="toggleItemSelect('${item.id}', this.checked)" class="rounded" />
+            </td>
+            <td class="px-3 py-3">
+              <div class="font-bold text-slate-800">${escapeHtml(item.nama_sekolah)}</div>
+              <div class="text-[11px] text-slate-500 font-mono">${escapeHtml(item.npsn)} • ${escapeHtml(item.jenjang)} • ${escapeHtml(item.kecamatan)}</div>
+            </td>
+            <td class="px-3 py-3 font-mono text-[11px]">
+              <div class="font-semibold text-pemda-800">${escapeHtml(item.kode_rekening)}</div>
+              <div class="text-slate-500">${escapeHtml(item.kode_kelompok)}</div>
+            </td>
+            <td class="px-3 py-3 max-w-xs">
+              <div class="font-semibold text-slate-800 flex items-center gap-1.5 flex-wrap">
+                <span>${escapeHtml(item.uraian)}</span>
+                ${isDup ? '<span class="px-1.5 py-0.5 rounded bg-amber-200 text-amber-900 text-[10px] font-bold">Duplikat</span>' : ''}
+              </div>
+              <div class="text-[11px] text-slate-500 whitespace-pre-line line-clamp-2 mt-0.5">${escapeHtml(item.spesifikasi)}</div>
+              ${item.catatan_admin ? `<div class="text-[10px] text-rose-600 mt-1 italic">Catatan: ${escapeHtml(item.catatan_admin)}</div>` : ''}
+            </td>
+            <td class="px-3 py-3 text-center">${escapeHtml(item.satuan)}</td>
+            <td class="px-3 py-3 text-right font-medium text-slate-700">${formatRupiah(item.hps)}</td>
+            <td class="px-3 py-3 text-right font-bold text-emerald-700">${item.harga_disetujui ? formatRupiah(item.harga_disetujui) : '-'}</td>
+            <td class="px-3 py-3 text-center">${renderStatusBadge(status)}</td>
+            <td class="px-3 py-3">
+              <div class="flex items-center justify-center gap-1">
+                <button onclick="openVerifyModal('${item.id}')" title="Verifikasi" class="p-1.5 rounded-lg bg-pemda-50 text-pemda-700 hover:bg-pemda-100 transition">
+                  <i data-lucide="check-square" class="w-3.5 h-3.5"></i>
+                </button>
+                <button onclick="openItemModal('${item.id}')" title="Edit" class="p-1.5 rounded-lg text-slate-600 hover:bg-slate-100 transition">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+                <button onclick="confirmDeleteItem('${item.id}')" title="Hapus" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 transition">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      updateBulkBar();
+      lucide.createIcons();
+    };
+
+    function renderStatusBadge(status) {
+      const map = {
+        'Disetujui': 'bg-emerald-100 text-emerald-800',
+        'Pending': 'bg-amber-100 text-amber-800',
+        'Revisi': 'bg-orange-100 text-orange-800',
+        'Ditolak': 'bg-rose-100 text-rose-800'
+      };
+      return `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${map[status] || map['Pending']}">${status}</span>`;
+    }
+
+    window.toggleItemSelect = (id, checked) => {
+      if (checked) selectedIds.add(id);
+      else selectedIds.delete(id);
+      updateBulkBar();
+    };
+
+    window.toggleSelectAllMaster = (cb) => {
+      document.querySelectorAll('#master-tbody input[type="checkbox"]').forEach(box => {
+        box.checked = cb.checked;
+        const m = box.getAttribute('onchange').match(/'([^']+)'/);
+        if (m) {
+          if (cb.checked) selectedIds.add(m[1]);
+          else selectedIds.delete(m[1]);
+        }
+      });
+      updateBulkBar();
+    };
+
+    function updateBulkBar() {
+      const bar = document.getElementById('bulk-action-bar');
+      document.getElementById('bulk-count-label').textContent = `${selectedIds.size} dipilih`;
+      bar.classList.toggle('hidden', selectedIds.size === 0);
+    }
+
+    window.bulkUpdateStatus = async (newStatus) => {
+      if (!currentUser || selectedIds.size === 0) return;
+      try {
+        const batch = writeBatch(db);
+        const now = new Date().toISOString();
+        selectedIds.forEach(id => {
+          const item = usulanList.find(i => i.id === id);
+          const updateData = { status_verifikasi: newStatus, updated_at: now };
+          if (newStatus === 'Disetujui' && item && !item.harga_disetujui) {
+            updateData.harga_disetujui = Number(item.hps) || 0;
+          }
+          batch.update(doc(getUsulanCol(), id), updateData);
+        });
+        await batch.commit();
+        selectedIds.clear();
+        document.getElementById('check-all-master').checked = false;
+        showToast(`Status massal diperbarui menjadi ${newStatus}`);
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal memperbarui status massal');
+      }
+    };
+
+    window.confirmBulkDelete = () => {
+      if (selectedIds.size === 0) return;
+      openConfirm('Hapus Massal Item', `Yakin ingin menghapus ${selectedIds.size} item terpilih secara permanen?`, async () => {
+        if (!currentUser) return;
+        const batch = writeBatch(db);
+        selectedIds.forEach(id => batch.delete(doc(getUsulanCol(), id)));
+        await batch.commit();
+        selectedIds.clear();
+        document.getElementById('check-all-master').checked = false;
+        showToast('Item terpilih berhasil dihapus');
+      });
+    };
+
+    window.resetMasterFilters = () => {
+      ['filter-search','filter-kecamatan','filter-jenjang','filter-status','filter-sekolah'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('toggle-duplicates').checked = false;
+      renderMasterTable();
+    };
+
+    // ==================== TAB 3: IMPORT EXCEL & AUTOCOMPLETE 344 SEKOLAH ====================
+    window.onImportSchoolSearch = (val) => {
+      const dd = document.getElementById('imp-school-dropdown');
+      const q = (val || '').toLowerCase().trim();
+      const matches = MASTER_SEKOLAH.filter(s =>
+        !q || s.npsn.includes(q) || s.nama.toLowerCase().includes(q) || s.kecamatan.toLowerCase().includes(q)
+      ).slice(0, 25);
+
+      if (matches.length === 0) {
+        dd.innerHTML = '<div class="p-3 text-slate-400 text-center">Sekolah tidak ditemukan</div>';
+      } else {
+        dd.innerHTML = matches.map(s => `
+          <button type="button" onclick="selectImportSchool('${s.npsn}')" class="w-full text-left px-3.5 py-2.5 hover:bg-blue-50 transition flex items-center justify-between gap-2">
+            <div>
+              <div class="font-bold text-slate-800">${escapeHtml(s.nama)}</div>
+              <div class="text-[11px] text-slate-500">NPSN: ${s.npsn} • ${s.jenjang} ${s.status} • Kec. ${s.kecamatan}</div>
+            </div>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 flex-shrink-0"></i>
+          </button>
+        `).join('');
+      }
+      dd.classList.remove('hidden');
+      lucide.createIcons();
+    };
+
+    window.selectImportSchool = (npsn) => {
+      const s = MASTER_BY_NPSN.get(npsn);
+      if (!s) return;
+      selectedImportSchool = s;
+      document.getElementById('imp-school-search').value = `${s.npsn} - ${s.nama}`;
+      document.getElementById('imp-school-dropdown').classList.add('hidden');
+      document.getElementById('imp-npsn').value = s.npsn;
+      document.getElementById('imp-nama').value = s.nama;
+      document.getElementById('imp-jenjang-status').value = `${s.jenjang} (${s.status})`;
+      document.getElementById('imp-kecamatan').value = s.kecamatan;
+      document.getElementById('imp-alamat').value = s.alamat;
+
+      // Pre-fill existing surat metadata if available
+      const existingSurat = suratMap.get(npsn);
+      document.getElementById('imp-nomor').value = existingSurat?.nomor_surat || '';
+      document.getElementById('imp-tanggal').value = existingSurat?.tanggal_surat || '2026-12-10';
+      document.getElementById('imp-kepsek').value = existingSurat?.kepala_sekolah || '';
+      document.getElementById('imp-nip').value = existingSurat?.nip_kepsek || '';
+      document.getElementById('imp-link').value = existingSurat?.link_spreadsheet || '';
+    };
+
+    // Hide dropdown when clicking outside
+    document.addEventListener('click', (e) => {
+      const dd = document.getElementById('imp-school-dropdown');
+      const inp = document.getElementById('imp-school-search');
+      if (dd && inp && !dd.contains(e.target) && e.target !== inp) {
+        dd.classList.add('hidden');
+      }
+      const dd2 = document.getElementById('inp-school-dropdown');
+      const inp2 = document.getElementById('inp-school-search');
+      if (dd2 && inp2 && !dd2.contains(e.target) && e.target !== inp2) {
+        dd2.classList.add('hidden');
+      }
+    });
+
+    // ==================== MENU BARU: INPUT USULAN SEKOLAH ====================
+    window.onInputSchoolSearch = (val) => {
+      const dd = document.getElementById('inp-school-dropdown');
+      const q = (val || '').toLowerCase().trim();
+      const matches = MASTER_SEKOLAH.filter(s =>
+        !q || s.npsn.includes(q) || s.nama.toLowerCase().includes(q) || s.kecamatan.toLowerCase().includes(q)
+      ).slice(0, 25);
+
+      if (matches.length === 0) {
+        dd.innerHTML = '<div class="p-3 text-slate-400 text-center">Sekolah tidak ditemukan</div>';
+      } else {
+        dd.innerHTML = matches.map(s => `
+          <button type="button" onclick="selectInputSchool('${s.npsn}')" class="w-full text-left px-3.5 py-2.5 hover:bg-blue-50 transition flex items-center justify-between gap-2">
+            <div>
+              <div class="font-bold text-slate-800">${escapeHtml(s.nama)}</div>
+              <div class="text-[11px] text-slate-500">NPSN: ${s.npsn} • ${s.jenjang} ${s.status} • Kec. ${s.kecamatan}</div>
+            </div>
+            <i class="fa-solid fa-chevron-right text-slate-400 text-[10px]"></i>
+          </button>
+        `).join('');
+      }
+      dd.classList.remove('hidden');
+    };
+
+    window.selectInputSchool = (npsn) => {
+      const s = MASTER_BY_NPSN.get(npsn);
+      if (!s) return;
+      selectedInputSchool = s;
+      document.getElementById('inp-school-search').value = `${s.npsn} - ${s.nama}`;
+      document.getElementById('inp-school-dropdown').classList.add('hidden');
+
+      document.getElementById('inp-disp-npsn').textContent = s.npsn;
+      document.getElementById('inp-disp-jenjang').textContent = `${s.jenjang} (${s.status})`;
+      document.getElementById('inp-disp-nama').textContent = s.nama;
+      document.getElementById('inp-disp-kecamatan').textContent = s.kecamatan;
+      document.getElementById('inp-disp-alamat').textContent = s.alamat;
+
+      const existing = suratMap.get(npsn);
+      const banner = document.getElementById('inp-existing-surat-banner');
+      if (existing) {
+        document.getElementById('inp-existing-surat-info').textContent =
+          `No. Surat: ${existing.nomor_surat || '-'} • Kepsek: ${existing.kepala_sekolah || '-'}`;
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+    };
+
+    window.loadExistingSuratToInput = () => {
+      if (!selectedInputSchool) return;
+      const existing = suratMap.get(selectedInputSchool.npsn);
+      if (!existing) return;
+      document.getElementById('inp-nomor-surat').value = existing.nomor_surat || '';
+      document.getElementById('inp-tanggal-surat').value = existing.tanggal_surat || '2026-12-10';
+      document.getElementById('inp-lampiran').value = existing.lampiran || '2 Lembar';
+      document.getElementById('inp-perihal').value = existing.perihal || 'Usulan SSH/SBU Tahun Anggaran 2027';
+      document.getElementById('inp-kepsek').value = existing.kepala_sekolah || '';
+      document.getElementById('inp-nip').value = existing.nip_kepsek || '';
+      document.getElementById('inp-link-spreadsheet').value = existing.link_spreadsheet || '';
+      showToast('Data surat terakhir berhasil dimuat');
+    };
+
+    // Compress image to Base64 (~max 100KB) for Firestore safety
+    function compressImageFile(file, maxWidth = 640, quality = 0.65) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            let w = img.width;
+            let h = img.height;
+            if (w > maxWidth) {
+              h = Math.round((h * maxWidth) / w);
+              w = maxWidth;
+            }
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    window.handleDraftImageUpload = async (event, key) => {
+      const file = event.target.files[0];
+      if (!file) return;
+      try {
+        const dataUrl = await compressImageFile(file);
+        draftTempImages[key] = dataUrl;
+        renderDraftTempPreview(key);
+        showToast('Gambar screenshot berhasil dikompres & dipasang');
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal memproses gambar');
+      }
+    };
+
+    window.clearDraftImage = (key) => {
+      draftTempImages[key] = '';
+      renderDraftTempPreview(key);
+    };
+
+    function renderDraftTempPreview(key) {
+      const box = document.getElementById(`drf-prev-${key}`);
+      if (draftTempImages[key]) {
+        box.innerHTML = `<img src="${draftTempImages[key]}" alt="SS" class="w-full h-full object-cover" />`;
+      } else {
+        box.innerHTML = `<i class="fa-regular fa-image text-slate-400"></i>`;
+      }
+    }
+
+    window.calcDraftAverageHPS = () => {
+      const vals = ['drf-s1', 'drf-s2', 'drf-s3', 'drf-o1', 'drf-o2']
+        .map(id => Number(document.getElementById(id).value))
+        .filter(v => !isNaN(v) && v > 0);
+      if (vals.length === 0) return showToast('Isi minimal satu harga Survey atau Online terlebih dahulu');
+      const avg = Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
+      document.getElementById('drf-hps').value = avg;
+      showToast(`HPS rata-rata: ${formatRupiah(avg)}`);
+    };
+
+    window.resetDraftItemForm = () => {
+      document.getElementById('draft-item-form').reset();
+      document.getElementById('draft-edit-idx').value = '-1';
+      document.getElementById('draft-edit-badge').classList.add('hidden');
+      document.getElementById('btn-add-draft').innerHTML = '<i class="fa-solid fa-plus mr-1"></i> Tambah ke Daftar Usulan';
+      draftTempImages = { ss1: '', ss2: '', hps: '' };
+      ['ss1', 'ss2', 'hps'].forEach(renderDraftTempPreview);
+    };
+
+    window.handleDraftItemSubmit = (e) => {
+      e.preventDefault();
+      const editIdx = Number(document.getElementById('draft-edit-idx').value);
+      const item = {
+        kode_rekening: document.getElementById('drf-rek').value.trim(),
+        kode_kelompok: document.getElementById('drf-kel').value.trim(),
+        uraian: document.getElementById('drf-uraian').value.trim(),
+        spesifikasi: document.getElementById('drf-spek').value.trim(),
+        satuan: document.getElementById('drf-satuan').value.trim(),
+        survey1: Number(document.getElementById('drf-s1').value) || 0,
+        survey2: Number(document.getElementById('drf-s2').value) || 0,
+        survey3: Number(document.getElementById('drf-s3').value) || 0,
+        online1: Number(document.getElementById('drf-o1').value) || 0,
+        screenshot_online1: document.getElementById('drf-ss1-txt').value.trim(),
+        img_online1: draftTempImages.ss1,
+        online2: Number(document.getElementById('drf-o2').value) || 0,
+        screenshot_online2: document.getElementById('drf-ss2-txt').value.trim(),
+        img_online2: draftTempImages.ss2,
+        hps: Number(document.getElementById('drf-hps').value) || 0,
+        screenshot_hps: document.getElementById('drf-hps-txt').value.trim(),
+        img_hps: draftTempImages.hps
+      };
+
+      if (editIdx >= 0 && editIdx < draftItems.length) {
+        draftItems[editIdx] = item;
+        showToast('Item draft berhasil diperbarui');
+      } else {
+        draftItems.push(item);
+        showToast('Item ditambahkan ke daftar usulan');
+      }
+      resetDraftItemForm();
+      renderDraftTable();
+    };
+
+    function renderDraftTable() {
+      const tbody = document.getElementById('draft-tbody');
+      const empty = document.getElementById('draft-empty');
+      const totalHps = draftItems.reduce((acc, i) => acc + (Number(i.hps) || 0), 0);
+
+      document.getElementById('draft-count-pill').textContent = `${draftItems.length} Item`;
+      document.getElementById('draft-total-hps-pill').textContent = `Total HPS: ${formatRupiah(totalHps)}`;
+
+      if (draftItems.length === 0) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      tbody.innerHTML = draftItems.map((it, idx) => {
+        const hasImg = it.img_online1 || it.img_online2 || it.img_hps;
+        const hasTxt = it.screenshot_online1 || it.screenshot_online2 || it.screenshot_hps;
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="px-3 py-3 text-center text-slate-500 font-semibold">${idx + 1}</td>
+            <td class="px-3 py-3 font-mono text-[11px]">
+              <div class="font-bold text-pemda-800">${escapeHtml(it.kode_rekening || '-')}</div>
+              <div class="text-slate-500">${escapeHtml(it.kode_kelompok || '-')}</div>
+            </td>
+            <td class="px-3 py-3 max-w-xs">
+              <div class="font-bold text-slate-800">${escapeHtml(it.uraian)}</div>
+              <div class="text-[11px] text-slate-500 whitespace-pre-line line-clamp-2">${escapeHtml(it.spesifikasi)}</div>
+            </td>
+            <td class="px-3 py-3 text-center">${escapeHtml(it.satuan)}</td>
+            <td class="px-3 py-3 text-right text-[11px] text-slate-600">
+              <div>O1: ${it.online1 ? formatRupiah(it.online1) : '-'}</div>
+              <div>O2: ${it.online2 ? formatRupiah(it.online2) : '-'}</div>
+            </td>
+            <td class="px-3 py-3 text-right font-bold text-emerald-700">${formatRupiah(it.hps)}</td>
+            <td class="px-3 py-3 text-center">
+              ${hasImg
+                ? `<span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[10px] font-bold"><i class="fa-regular fa-image mr-0.5"></i> Gambar</span>`
+                : hasTxt
+                  ? `<span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[10px] font-bold"><i class="fa-solid fa-link mr-0.5"></i> Teks</span>`
+                  : '-'}
+            </td>
+            <td class="px-3 py-3">
+              <div class="flex items-center justify-center gap-1">
+                <button type="button" onclick="editDraftItem(${idx})" title="Edit" class="p-1.5 rounded-lg text-blue-600 hover:bg-blue-50"><i class="fa-solid fa-pen"></i></button>
+                <button type="button" onclick="duplicateDraftItem(${idx})" title="Duplikat" class="p-1.5 rounded-lg text-slate-600 hover:bg-slate-100"><i class="fa-regular fa-copy"></i></button>
+                <button type="button" onclick="deleteDraftItem(${idx})" title="Hapus" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50"><i class="fa-solid fa-trash"></i></button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    window.editDraftItem = (idx) => {
+      const it = draftItems[idx];
+      if (!it) return;
+      document.getElementById('draft-edit-idx').value = idx;
+      document.getElementById('drf-rek').value = it.kode_rekening || '';
+      document.getElementById('drf-kel').value = it.kode_kelompok || '';
+      document.getElementById('drf-uraian').value = it.uraian || '';
+      document.getElementById('drf-spek').value = it.spesifikasi || '';
+      document.getElementById('drf-satuan').value = it.satuan || '';
+      document.getElementById('drf-s1').value = it.survey1 || '';
+      document.getElementById('drf-s2').value = it.survey2 || '';
+      document.getElementById('drf-s3').value = it.survey3 || '';
+      document.getElementById('drf-o1').value = it.online1 || '';
+      document.getElementById('drf-ss1-txt').value = it.screenshot_online1 || '';
+      document.getElementById('drf-o2').value = it.online2 || '';
+      document.getElementById('drf-ss2-txt').value = it.screenshot_online2 || '';
+      document.getElementById('drf-hps').value = it.hps || '';
+      document.getElementById('drf-hps-txt').value = it.screenshot_hps || '';
+      draftTempImages = { ss1: it.img_online1 || '', ss2: it.img_online2 || '', hps: it.img_hps || '' };
+      ['ss1', 'ss2', 'hps'].forEach(renderDraftTempPreview);
+      document.getElementById('draft-edit-badge').classList.remove('hidden');
+      document.getElementById('btn-add-draft').innerHTML = '<i class="fa-solid fa-check mr-1"></i> Simpan Perubahan Item';
+      document.getElementById('draft-item-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+
+    window.duplicateDraftItem = (idx) => {
+      const orig = draftItems[idx];
+      if (!orig) return;
+      draftItems.push({ ...orig, uraian: orig.uraian + ' (Salinan)' });
+      renderDraftTable();
+      showToast('Item diduplikat');
+    };
+
+    window.deleteDraftItem = (idx) => {
+      draftItems.splice(idx, 1);
+      renderDraftTable();
+      showToast('Item dihapus dari daftar');
+    };
+
+    window.submitDraftToDatabase = async () => {
+      if (!currentUser) return showToast('Menunggu koneksi database Firestore...');
+      if (!selectedInputSchool) return showToast('Pilih sekolah pengusul terlebih dahulu pada Bagian 1');
+      if (draftItems.length === 0) return showToast('Tambahkan minimal 1 item barang ke daftar usulan');
+
+      const btn = document.getElementById('btn-submit-draft-db');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Menyimpan...</span>';
+
+      try {
+        const now = new Date().toISOString();
+        const s = selectedInputSchool;
+
+        await setDoc(doc(getSuratCol(), s.npsn), {
+          npsn: s.npsn,
+          nama_sekolah: s.nama,
+          jenjang: s.jenjang,
+          status: s.status,
+          kecamatan: s.kecamatan,
+          nomor_surat: document.getElementById('inp-nomor-surat').value.trim(),
+          tanggal_surat: document.getElementById('inp-tanggal-surat').value,
+          lampiran: document.getElementById('inp-lampiran').value.trim() || '2 Lembar',
+          perihal: document.getElementById('inp-perihal').value.trim() || 'Usulan SSH/SBU Tahun Anggaran 2027',
+          kepala_sekolah: document.getElementById('inp-kepsek').value.trim(),
+          nip_kepsek: document.getElementById('inp-nip').value.trim(),
+          link_spreadsheet: document.getElementById('inp-link-spreadsheet').value.trim(),
+          updated_at: now
+        }, { merge: true });
+
+        const batch = writeBatch(db);
+        draftItems.forEach(item => {
+          batch.set(doc(getUsulanCol()), {
+            ...item,
+            npsn: s.npsn,
+            nama_sekolah: s.nama,
+            jenjang: s.jenjang,
+            kecamatan: s.kecamatan,
+            harga_disetujui: 0,
+            status_verifikasi: 'Pending',
+            catatan_admin: '',
+            updated_at: now
+          });
+        });
+        await batch.commit();
+
+        const savedCount = draftItems.length;
+        draftItems = [];
+        renderDraftTable();
+        showToast(`Berhasil mengirim ${savedCount} item untuk ${s.nama} ke Database Kabupaten!`);
+
+        openConfirm(
+          'Usulan Berhasil Disimpan!',
+          `Sebanyak ${savedCount} item usulan untuk ${s.nama} telah tersimpan di Database Kabupaten. Apakah Anda ingin langsung melihatnya di Master Rekap & Verifikasi?`,
+          () => viewSekolahUsulan(s.npsn)
+        );
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal menyimpan ke Database Kabupaten');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> <span>Kirim & Simpan ke Database Kabupaten</span>';
+      }
+    };
+
+    // ==================== PRATINJAU SURAT PENGAJUAN, CETAK & WORD ====================
+    function formatDateIndo(dateStr) {
+      if (!dateStr) return '……………….';
+      const bulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+      const p = dateStr.split('-');
+      if (p.length !== 3) return dateStr;
+      return `${parseInt(p[2], 10)} ${bulan[parseInt(p[1], 10) - 1] || ''} ${p[0]}`;
+    }
+
+    function buildSuratPengajuanHTML() {
+      const s = selectedInputSchool;
+      const tgl = formatDateIndo(document.getElementById('inp-tanggal-surat').value);
+      const nomor = escapeHtml(document.getElementById('inp-nomor-surat').value.trim() || '………………………..');
+      const lampiran = escapeHtml(document.getElementById('inp-lampiran').value.trim() || '2 Lembar');
+      const perihal = escapeHtml(document.getElementById('inp-perihal').value.trim() || 'Usulan SSH/SBU Tahun Anggaran 2027');
+      const kepsek = escapeHtml(document.getElementById('inp-kepsek').value.trim() || '…………………………….');
+      const nip = escapeHtml(document.getElementById('inp-nip').value.trim() || '');
+      const link = document.getElementById('inp-link-spreadsheet').value.trim();
+
+      const kop = s ? `
+        <div style="text-align:center; line-height:1.25; margin-bottom:6px;">
+          <div style="font-size:13pt; font-weight:bold;">PEMERINTAH KABUPATEN PANGANDARAN</div>
+          <div style="font-size:13pt; font-weight:bold;">DINAS PENDIDIKAN PEMUDA DAN OLAHRAGA</div>
+          <div style="font-size:15pt; font-weight:bold; text-transform:uppercase; margin-top:2px;">${escapeHtml(s.nama)}</div>
+          <div style="font-size:9.5pt; margin-top:2px;">${escapeHtml(s.alamat)} • Kec. ${escapeHtml(s.kecamatan)}, Kabupaten Pangandaran</div>
+        </div>
+        <div style="border-top:3px solid #000; border-bottom:1px solid #000; height:5px; margin-bottom:18px;"></div>
+      ` : '';
+
+      const linkText = link ? ` (<a href="${escapeHtml(link)}" style="color:#1d4ed8; text-decoration:underline;">${escapeHtml(link)}</a>)` : '';
+
+      return `
+        ${kop}
+        <div style="text-align:right; margin-bottom:18px;">Pangandaran, ${tgl}</div>
+        <table style="width:100%; border-collapse:collapse; margin-bottom:20px; font-size:12pt;">
+          <tr><td style="width:95px; vertical-align:top;">Nomor</td><td style="width:15px; vertical-align:top;">:</td><td>${nomor}</td></tr>
+          <tr><td style="vertical-align:top;">Lampiran</td><td style="vertical-align:top;">:</td><td>${lampiran}</td></tr>
+          <tr><td style="vertical-align:top;">Perihal</td><td style="vertical-align:top;">:</td><td style="font-weight:bold;">${perihal}</td></tr>
+        </table>
+        <div style="margin-bottom:22px; line-height:1.45;">
+          <div>Kepada Yth.</div>
+          <div style="font-weight:bold;">Kepala Dinas Pendidikan Pemuda dan Olahraga</div>
+          <div>di</div>
+          <div style="padding-left:24px;">Pangandaran</div>
+        </div>
+        <div style="margin-bottom:12px;">Dengan hormat,</div>
+        <p style="text-align:justify; text-indent:36px; margin-bottom:14px;">
+          Sehubungan adanya kekurangan daftar Standar Harga Satuan (SHS/SSH), SBU, ASB, HSPK yang ada di aplikasi SIPD – RI 2027, oleh karena itu kami bermaksud mengusulkan kembali data SSH, SBU, ASB, HSPK untuk menambah kekurangan tersebut (SHS/SSH) pada SIPD – RI 2027. (data terlampir beserta link spreadsheet${linkText}).
+        </p>
+        <p style="text-align:justify; text-indent:36px; margin-bottom:38px;">
+          Demikian surat ini kami sampaikan agar menjadi maklum.
+        </p>
+        <table style="width:100%; border-collapse:collapse;">
+          <tr>
+            <td style="width:55%;"></td>
+            <td style="width:45%; text-align:left; vertical-align:top;">
+              <div>Kepala Sekolah,</div>
+              <div style="height:75px;"></div>
+              <div style="font-weight:bold; text-decoration:underline;">${kepsek}</div>
+              <div>NIP. ${nip}</div>
+            </td>
+          </tr>
+        </table>
+      `;
+    }
+
+    window.openSuratPreviewModal = () => {
+      document.getElementById('surat-preview-paper').innerHTML = buildSuratPengajuanHTML();
+      document.getElementById('surat-preview-modal').classList.remove('hidden');
+    };
+
+    window.printSuratPengajuan = () => {
+      document.getElementById('print-surat-inner').innerHTML = buildSuratPengajuanHTML();
+      document.getElementById('dynamic-print-style').textContent = '@page { size: A4 portrait; margin: 20mm 22mm; }';
+      document.body.classList.add('print-mode-surat');
+      window.print();
+      setTimeout(() => {
+        document.body.classList.remove('print-mode-surat');
+        document.getElementById('dynamic-print-style').textContent = '';
+      }, 500);
+    };
+
+    window.exportSuratToWord = () => {
+      const htmlContent = buildSuratPengajuanHTML();
+      const wordDoc = `
+        <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+        <head><meta charset='utf-8'><title>Surat Usulan SSH 2027</title>
+        <style>body{font-family:'Times New Roman',Times,serif;font-size:12pt;line-height:1.5;color:#000;}</style>
+        </head><body>${htmlContent}</body></html>
+      `;
+      const blob = new Blob(['\ufeff', wordDoc], { type: 'application/msword' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const safeName = (selectedInputSchool?.nama || 'Sekolah').replace(/[^A-Z0-9]/gi, '_');
+      a.href = url;
+      a.download = `Surat_Usulan_SSH_${safeName}_2027.doc`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('File Word (.doc) berhasil diunduh');
+    };
+
+    window.exportDraftSchoolExcel = () => {
+      if (draftItems.length === 0) return showToast('Daftar item draft masih kosong');
+      const schoolName = (selectedInputSchool?.nama || 'SEKOLAH').toUpperCase();
+      const wsData = [
+        [`LAMPIRAN USULAN SSH SEKOLAH ${schoolName} TAHUN 2027`],
+        [],
+        ['NO', 'KODE REKENING', 'KODE KELOMPOK BARANG', 'URAIAN', 'SPESIFIKASI', 'SATUAN', 'HARGA BARANG', '', '', '', '', '', '', '', ''],
+        ['', '', '', '', '', '', 'Survey 1', 'Survey 2', 'Survey 3', 'ONLINE 1', 'SCREENSHOOT', 'ONLINE 2', 'SCREENSHOOT', 'HPS', 'SCREENSHOOT']
+      ];
+      draftItems.forEach((it, idx) => {
+        wsData.push([
+          idx + 1, it.kode_rekening || '', it.kode_kelompok || '', it.uraian || '',
+          it.spesifikasi || '', it.satuan || '',
+          it.survey1 || '', it.survey2 || '', it.survey3 || '',
+          it.online1 || '', it.screenshot_online1 || (it.img_online1 ? '[Terlampir Gambar]' : ''),
+          it.online2 || '', it.screenshot_online2 || (it.img_online2 ? '[Terlampir Gambar]' : ''),
+          it.hps || '', it.screenshot_hps || (it.img_hps ? '[Terlampir Gambar]' : '')
+        ]);
+      });
+      const ws = XLSX.utils.aoa_to_sheet(wsData);
+      ws['!merges'] = [
+        { s: { r: 0, c: 0 }, e: { r: 0, c: 14 } },
+        { s: { r: 2, c: 0 }, e: { r: 3, c: 0 } },
+        { s: { r: 2, c: 1 }, e: { r: 3, c: 1 } },
+        { s: { r: 2, c: 2 }, e: { r: 3, c: 2 } },
+        { s: { r: 2, c: 3 }, e: { r: 3, c: 3 } },
+        { s: { r: 2, c: 4 }, e: { r: 3, c: 4 } },
+        { s: { r: 2, c: 5 }, e: { r: 3, c: 5 } },
+        { s: { r: 2, c: 6 }, e: { r: 2, c: 14 } }
+      ];
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Lampiran');
+      const safeName = schoolName.replace(/[^A-Z0-9]/gi, '_');
+      XLSX.writeFile(wb, `Usulan_SSH_${safeName}_2027.xlsx`);
+      showToast('Lampiran Excel (.xlsx) berhasil diunduh');
+    };
+
+    window.jumpToInputUsulan = (npsn) => {
+      selectInputSchool(npsn);
+      switchTab('input-usulan');
+    };
+
+    window.handleExcelUpload = (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const wb = XLSX.read(data, { type: 'array' });
+          const sheetName = wb.SheetNames.find(n => n.toLowerCase().includes('lampiran')) || wb.SheetNames[0];
+          const ws = wb.Sheets[sheetName];
+          const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+
+          // Deteksi otomatis baris awal data (setelah header 2 baris)
+          let startRow = 4;
+          for (let r = 0; r < Math.min(rows.length, 15); r++) {
+            const rowStr = rows[r].map(c => String(c || '').toUpperCase()).join(' ');
+            if (rowStr.includes('SURVEY 1') || rowStr.includes('ONLINE 1') || rowStr.includes('HPS')) {
+              startRow = r + 1;
+              break;
+            }
+          }
+
+          const items = [];
+          for (let r = startRow; r < rows.length; r++) {
+            const row = rows[r];
+            const kodeRek = String(row[1] || '').trim();
+            const kodeKel = String(row[2] || '').trim();
+            const uraian = String(row[3] || '').trim();
+            if (!uraian && !kodeRek) continue;
+
+            items.push({
+              kode_rekening: kodeRek,
+              kode_kelompok: kodeKel,
+              uraian,
+              spesifikasi: String(row[4] || '').trim(),
+              satuan: String(row[5] || '').trim() || 'Buah',
+              survey1: parseNum(row[6]),
+              survey2: parseNum(row[7]),
+              survey3: parseNum(row[8]),
+              online1: parseNum(row[9]),
+              screenshot_online1: String(row[10] || '').trim(),
+              online2: parseNum(row[11]),
+              screenshot_online2: String(row[12] || '').trim(),
+              hps: parseNum(row[13]),
+              screenshot_hps: String(row[14] || '').trim()
+            });
+          }
+
+          parsedImportItems = items;
+          renderImportPreview();
+          showToast(items.length > 0 ? `Berhasil membaca ${items.length} item dari sheet "${sheetName}"` : 'Tidak ada item barang yang terbaca pada file Excel');
+        } catch (err) {
+          console.error('Excel parse error:', err);
+          showToast('Gagal membaca file Excel. Pastikan format .xlsx valid.');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    };
+
+    function parseNum(val) {
+      if (typeof val === 'number') return val;
+      const cleaned = String(val || '').replace(/[^0-9]/g, '');
+      return cleaned ? Number(cleaned) : 0;
+    }
+
+    function renderImportPreview() {
+      const wrap = document.getElementById('import-preview-wrapper');
+      const badge = document.getElementById('import-count-badge');
+      const tbody = document.getElementById('import-preview-tbody');
+
+      if (parsedImportItems.length === 0) {
+        wrap.classList.add('hidden');
+        badge.classList.add('hidden');
+        return;
+      }
+
+      wrap.classList.remove('hidden');
+      badge.classList.remove('hidden');
+      badge.textContent = `${parsedImportItems.length} item siap simpan`;
+      tbody.innerHTML = parsedImportItems.map((it, i) => `
+        <tr>
+          <td class="px-3 py-2 text-center">${i + 1}</td>
+          <td class="px-3 py-2 font-mono">${escapeHtml(it.kode_rekening)}</td>
+          <td class="px-3 py-2 font-mono">${escapeHtml(it.kode_kelompok)}</td>
+          <td class="px-3 py-2 font-semibold">${escapeHtml(it.uraian)}</td>
+          <td class="px-3 py-2">${escapeHtml(it.satuan)}</td>
+          <td class="px-3 py-2 text-right font-bold text-emerald-700">${formatRupiah(it.hps)}</td>
+        </tr>
+      `).join('');
+    }
+
+    window.clearImportPreview = () => {
+      parsedImportItems = [];
+      document.getElementById('excel-file-input').value = '';
+      renderImportPreview();
+    };
+
+    window.saveImportedBatch = async () => {
+      if (!currentUser) return showToast('Menunggu koneksi database...');
+      if (!selectedImportSchool) return showToast('Pilih sekolah pengusul terlebih dahulu dari kolom pencarian');
+      if (parsedImportItems.length === 0) return showToast('Belum ada item Excel yang diunggah');
+
+      const btn = document.getElementById('btn-save-import');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+
+      try {
+        const now = new Date().toISOString();
+        const s = selectedImportSchool;
+
+        // Save/Update Surat metadata keyed by NPSN
+        await setDoc(doc(getSuratCol(), s.npsn), {
+          npsn: s.npsn,
+          nama_sekolah: s.nama,
+          jenjang: s.jenjang,
+          status: s.status,
+          kecamatan: s.kecamatan,
+          nomor_surat: document.getElementById('imp-nomor').value.trim(),
+          tanggal_surat: document.getElementById('imp-tanggal').value,
+          kepala_sekolah: document.getElementById('imp-kepsek').value.trim(),
+          nip_kepsek: document.getElementById('imp-nip').value.trim(),
+          link_spreadsheet: document.getElementById('imp-link').value.trim(),
+          updated_at: now
+        }, { merge: true });
+
+        // Batch write items
+        const batch = writeBatch(db);
+        parsedImportItems.forEach(item => {
+          batch.set(doc(getUsulanCol()), {
+            ...item,
+            npsn: s.npsn,
+            nama_sekolah: s.nama,
+            jenjang: s.jenjang,
+            kecamatan: s.kecamatan,
+            harga_disetujui: 0,
+            status_verifikasi: 'Pending',
+            catatan_admin: '',
+            updated_at: now
+          });
+        });
+        await batch.commit();
+
+        const count = parsedImportItems.length;
+        clearImportPreview();
+        showToast(`Berhasil menyimpan ${count} item untuk ${s.nama}`);
+        switchTab('master');
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal menyimpan batch ke Firestore');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="cloud-upload" class="w-4 h-4"></i><span>Simpan Batch ke Database Cloud</span>';
+        lucide.createIcons();
+      }
+    };
+
+    // ==================== TAB 4: DATA 344 SEKOLAH & PAGINASI ====================
+    window.onSekolahFilterChange = () => {
+      sekolahPage = 1;
+      renderSekolahTable();
+    };
+
+    window.changeSekolahPage = (delta) => {
+      sekolahPage += delta;
+      renderSekolahTable();
+    };
+
+    function renderSekolahTable() {
+      const q = (document.getElementById('sek-filter-search').value || '').toLowerCase().trim();
+      const fKec = document.getElementById('sek-filter-kecamatan').value;
+      const fJen = document.getElementById('sek-filter-jenjang').value;
+      const fStat = document.getElementById('sek-filter-status').value;
+      const fUsul = document.getElementById('sek-filter-usul').value;
+      const pageSizeVal = document.getElementById('sek-page-size').value;
+
+      const submittedSet = getSubmittedNpsnSet();
+      const totalSudah = MASTER_SEKOLAH.filter(s => submittedSet.has(s.npsn)).length;
+
+      document.getElementById('sek-sum-sudah').textContent = totalSudah;
+      document.getElementById('sek-sum-belum').textContent = MASTER_SEKOLAH.length - totalSudah;
+
+      // Pre-group item counts per NPSN
+      const itemCounts = {};
+      usulanList.forEach(it => {
+        if (!it.npsn) return;
+        if (!itemCounts[it.npsn]) itemCounts[it.npsn] = { total: 0, acc: 0 };
+        itemCounts[it.npsn].total++;
+        if (it.status_verifikasi === 'Disetujui') itemCounts[it.npsn].acc++;
+      });
+
+      const filtered = MASTER_SEKOLAH.filter(s => {
+        const isSudah = submittedSet.has(s.npsn);
+        const matchQ = !q ||
+          s.npsn.includes(q) ||
+          s.nama.toLowerCase().includes(q) ||
+          s.alamat.toLowerCase().includes(q);
+        const matchKec = !fKec || s.kecamatan === fKec;
+        const matchJen = !fJen || s.jenjang === fJen;
+        const matchStat = !fStat || s.status === fStat;
+        const matchUsul = !fUsul || (fUsul === 'sudah' ? isSudah : !isSudah);
+        return matchQ && matchKec && matchJen && matchStat && matchUsul;
+      });
+
+      document.getElementById('sek-sum-filtered').textContent = filtered.length;
+
+      // Pagination math
+      const total = filtered.length;
+      const pageSize = pageSizeVal === 'all' ? Math.max(total, 1) : Number(pageSizeVal);
+      const totalPages = Math.max(1, Math.ceil(total / pageSize));
+      if (sekolahPage > totalPages) sekolahPage = totalPages;
+      if (sekolahPage < 1) sekolahPage = 1;
+
+      const startIdx = (sekolahPage - 1) * pageSize;
+      const pageItems = filtered.slice(startIdx, startIdx + pageSize);
+
+      document.getElementById('sek-page-info').textContent = total === 0
+        ? 'Menampilkan 0 dari 0'
+        : `Menampilkan ${startIdx + 1}-${Math.min(startIdx + pageSize, total)} dari ${total}`;
+      document.getElementById('sek-page-num').textContent = `Hal ${sekolahPage} / ${totalPages}`;
+      document.getElementById('sek-prev-btn').disabled = sekolahPage <= 1;
+      document.getElementById('sek-next-btn').disabled = sekolahPage >= totalPages;
+
+      const tbody = document.getElementById('sekolah-tbody');
+      if (pageItems.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="10" class="p-8 text-center text-slate-400">Tidak ada sekolah yang sesuai filter.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = pageItems.map((s, idx) => {
+        const isSudah = submittedSet.has(s.npsn);
+        const counts = itemCounts[s.npsn] || { total: 0, acc: 0 };
+        const surat = suratMap.get(s.npsn);
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="px-3 py-3 text-center text-slate-500">${startIdx + idx + 1}</td>
+            <td class="px-3 py-3 font-mono font-semibold text-pemda-800">${s.npsn}</td>
+            <td class="px-3 py-3 max-w-xs">
+              <div class="font-bold text-slate-800">${escapeHtml(s.nama)}</div>
+              <div class="text-[11px] text-slate-500 truncate">${escapeHtml(s.alamat)}</div>
+            </td>
+            <td class="px-3 py-3 text-center">
+              <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">${s.jenjang}</span>
+              <span class="text-[10px] text-slate-500 block mt-0.5">${s.status}</span>
+            </td>
+            <td class="px-3 py-3 font-medium text-slate-700">${s.kecamatan}</td>
+            <td class="px-3 py-3 text-center font-medium text-slate-600">${s.siswa}</td>
+            <td class="px-3 py-3 text-center">
+              ${isSudah
+                ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">Sudah Usul</span>'
+                : '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[10px] font-semibold">Belum Usul</span>'}
+            </td>
+            <td class="px-3 py-3 text-center">
+              <span class="font-bold text-slate-800">${counts.total}</span> /
+              <span class="font-bold text-emerald-700">${counts.acc}</span>
+            </td>
+            <td class="px-3 py-3">
+              <div class="text-[11px] font-medium text-slate-700">${escapeHtml(surat?.nomor_surat || '-')}</div>
+              ${surat?.link_spreadsheet
+                ? `<a href="${escapeHtml(surat.link_spreadsheet)}" target="_blank" class="inline-flex items-center gap-1 text-[10px] text-blue-600 hover:underline font-semibold"><i data-lucide="external-link" class="w-3 h-3"></i> Spreadsheet</a>`
+                : ''}
+            </td>
+            <td class="px-3 py-3">
+              <div class="flex items-center justify-center gap-1">
+                <button onclick="jumpToInputUsulan('${s.npsn}')" title="Input Usulan Sekolah Ini" class="px-2 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold">+ Input</button>
+                <button onclick="openSuratModal('${s.npsn}')" title="Edit Surat Masuk" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold">Surat</button>
+                <button onclick="jumpToImport('${s.npsn}')" title="Import Excel Sekolah Ini" class="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-semibold">Import</button>
+                <button onclick="viewSekolahUsulan('${s.npsn}')" title="Lihat Usulan" class="px-2 py-1 rounded-lg bg-pemda-50 hover:bg-pemda-100 text-pemda-700 text-[11px] font-semibold">Usulan</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    window.jumpToImport = (npsn) => {
+      selectImportSchool(npsn);
+      switchTab('import');
+    };
+
+    window.viewSekolahUsulan = (npsn) => {
+      resetMasterFilters();
+      document.getElementById('filter-sekolah').value = npsn;
+      switchTab('master');
+      renderMasterTable();
+    };
+
+    // ==================== MODALS: VERIFIKASI, SURAT, ITEM ====================
+    window.openVerifyModal = (id) => {
+      const item = usulanList.find(i => i.id === id);
+      if (!item) return;
+      document.getElementById('ver-id').value = item.id;
+      document.getElementById('ver-sekolah').textContent = `${item.nama_sekolah} (${item.kecamatan})`;
+      document.getElementById('ver-uraian').textContent = item.uraian;
+      document.getElementById('ver-hps-info').textContent = `HPS Usulan Sekolah: ${formatRupiah(item.hps)} / ${item.satuan}`;
+      document.getElementById('ver-status').value = item.status_verifikasi || 'Pending';
+      document.getElementById('ver-harga').value = item.harga_disetujui || item.hps || 0;
+      document.getElementById('ver-catatan').value = item.catatan_admin || '';
+      document.getElementById('verify-modal').classList.remove('hidden');
+      lucide.createIcons();
+    };
+
+    window.submitVerification = async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+      const id = document.getElementById('ver-id').value;
+      try {
+        await updateDoc(doc(getUsulanCol(), id), {
+          status_verifikasi: document.getElementById('ver-status').value,
+          harga_disetujui: Number(document.getElementById('ver-harga').value) || 0,
+          catatan_admin: document.getElementById('ver-catatan').value.trim(),
+          updated_at: new Date().toISOString()
+        });
+        closeModal('verify-modal');
+        showToast('Verifikasi berhasil disimpan');
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal menyimpan verifikasi');
+      }
+    };
+
+    window.openSuratModal = (npsn) => {
+      const s = MASTER_BY_NPSN.get(npsn);
+      if (!s) return;
+      const existing = suratMap.get(npsn);
+      document.getElementById('srt-npsn').value = npsn;
+      document.getElementById('srt-school-name').textContent = s.nama;
+      document.getElementById('srt-school-meta').textContent = `NPSN: ${s.npsn} • ${s.jenjang} ${s.status} • Kec. ${s.kecamatan}`;
+      document.getElementById('srt-nomor').value = existing?.nomor_surat || '';
+      document.getElementById('srt-tanggal').value = existing?.tanggal_surat || '2026-12-10';
+      document.getElementById('srt-kepsek').value = existing?.kepala_sekolah || '';
+      document.getElementById('srt-nip').value = existing?.nip_kepsek || '';
+      document.getElementById('srt-link').value = existing?.link_spreadsheet || '';
+      document.getElementById('surat-modal').classList.remove('hidden');
+    };
+
+    window.submitSuratForm = async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+      const npsn = document.getElementById('srt-npsn').value;
+      const s = MASTER_BY_NPSN.get(npsn);
+      if (!s) return;
+      try {
+        await setDoc(doc(getSuratCol(), npsn), {
+          npsn,
+          nama_sekolah: s.nama,
+          jenjang: s.jenjang,
+          status: s.status,
+          kecamatan: s.kecamatan,
+          nomor_surat: document.getElementById('srt-nomor').value.trim(),
+          tanggal_surat: document.getElementById('srt-tanggal').value,
+          kepala_sekolah: document.getElementById('srt-kepsek').value.trim(),
+          nip_kepsek: document.getElementById('srt-nip').value.trim(),
+          link_spreadsheet: document.getElementById('srt-link').value.trim(),
+          updated_at: new Date().toISOString()
+        }, { merge: true });
+        closeModal('surat-modal');
+        showToast('Metadata surat masuk disimpan');
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal menyimpan surat masuk');
+      }
+    };
+
+    window.openItemModal = (id = null) => {
+      document.getElementById('itm-id').value = id || '';
+      if (id) {
+        const it = usulanList.find(x => x.id === id);
+        if (!it) return;
+        document.getElementById('item-modal-title').textContent = 'Edit Item Usulan';
+        document.getElementById('itm-npsn').value = it.npsn || MASTER_SEKOLAH[0].npsn;
+        document.getElementById('itm-rek').value = it.kode_rekening || '';
+        document.getElementById('itm-kel').value = it.kode_kelompok || '';
+        document.getElementById('itm-uraian').value = it.uraian || '';
+        document.getElementById('itm-satuan').value = it.satuan || '';
+        document.getElementById('itm-spek').value = it.spesifikasi || '';
+        document.getElementById('itm-online1').value = it.online1 || '';
+        document.getElementById('itm-online2').value = it.online2 || '';
+        document.getElementById('itm-hps').value = it.hps || '';
+        document.getElementById('itm-ss1').value = it.screenshot_online1 || '';
+        document.getElementById('itm-ss2').value = it.screenshot_online2 || '';
+      } else {
+        document.getElementById('item-modal-title').textContent = 'Tambah Item Usulan Manual';
+        ['itm-rek','itm-kel','itm-uraian','itm-satuan','itm-spek','itm-online1','itm-online2','itm-hps','itm-ss1','itm-ss2'].forEach(k => document.getElementById(k).value = '');
+      }
+      document.getElementById('item-modal').classList.remove('hidden');
+    };
+
+    window.submitItemForm = async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+      const id = document.getElementById('itm-id').value;
+      const npsn = document.getElementById('itm-npsn').value;
+      const s = MASTER_BY_NPSN.get(npsn);
+      if (!s) return;
+
+      const payload = {
+        npsn: s.npsn,
+        nama_sekolah: s.nama,
+        jenjang: s.jenjang,
+        kecamatan: s.kecamatan,
+        kode_rekening: document.getElementById('itm-rek').value.trim(),
+        kode_kelompok: document.getElementById('itm-kel').value.trim(),
+        uraian: document.getElementById('itm-uraian').value.trim(),
+        satuan: document.getElementById('itm-satuan').value.trim(),
+        spesifikasi: document.getElementById('itm-spek').value.trim(),
+        online1: Number(document.getElementById('itm-online1').value) || 0,
+        online2: Number(document.getElementById('itm-online2').value) || 0,
+        hps: Number(document.getElementById('itm-hps').value) || 0,
+        screenshot_online1: document.getElementById('itm-ss1').value.trim(),
+        screenshot_online2: document.getElementById('itm-ss2').value.trim(),
+        updated_at: new Date().toISOString()
+      };
+
+      try {
+        if (id) {
+          await updateDoc(doc(getUsulanCol(), id), payload);
+          showToast('Item usulan diperbarui');
+        } else {
+          payload.survey1 = 0; payload.survey2 = 0; payload.survey3 = 0;
+          payload.screenshot_hps = '';
+          payload.harga_disetujui = 0;
+          payload.status_verifikasi = 'Pending';
+          payload.catatan_admin = '';
+          await addDoc(getUsulanCol(), payload);
+          showToast('Item usulan ditambahkan');
+        }
+        closeModal('item-modal');
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal menyimpan item');
+      }
+    };
+
+    window.confirmDeleteItem = (id) => {
+      openConfirm('Hapus Item Usulan', 'Yakin ingin menghapus item ini dari database?', async () => {
+        if (!currentUser) return;
+        await deleteDoc(doc(getUsulanCol(), id));
+        showToast('Item dihapus');
+      });
+    };
+
+    // ==================== SAMPLE DATA LOADER (3 REAL MASTER SCHOOLS) ====================
+    window.confirmLoadSampleData = () => {
+      openConfirm(
+        'Muat Data Contoh (3 Sekolah)',
+        'Akan menambahkan data contoh untuk SMP NEGERI 1 PARIGI (20211643), SD NEGERI 1 PANGANDARAN (20212257), dan SMP NEGERI 1 KALIPUCANG (20211634) beserta contoh item duplikat. Lanjutkan?',
+        loadSampleData
+      );
+    };
+
+    async function loadSampleData() {
+      if (!currentUser) return showToast('Menunggu koneksi database...');
+      try {
+        const now = new Date().toISOString();
+        const sParigi = MASTER_BY_NPSN.get('20211643');
+        const sPangandaran = MASTER_BY_NPSN.get('20212257');
+        const sKalipucang = MASTER_BY_NPSN.get('20211634');
+
+        const batch = writeBatch(db);
+
+        // 1. Metadata Surat
+        [
+          { s: sParigi, nomor: '421.3/112/SMPN1-PRG/2026', kepsek: 'Drs. H. Suhendar, M.Pd.', nip: '196904121995121002', link: 'https://docs.google.com/spreadsheets/d/contoh-smpn1-parigi' },
+          { s: sPangandaran, nomor: '421.2/045/SDN1-PGD/2026', kepsek: 'Hj. Euis Kartini, S.Pd.SD', nip: '197108151996032004', link: 'https://docs.google.com/spreadsheets/d/contoh-sdn1-pangandaran' },
+          { s: sKalipucang, nomor: '421.3/089/SMPN1-KLP/2026', kepsek: 'Dedi Kusnadi, S.Pd., M.M.', nip: '197302101999031005', link: 'https://docs.google.com/spreadsheets/d/contoh-smpn1-kalipucang' }
+        ].forEach(({ s, nomor, kepsek, nip, link }) => {
+          batch.set(doc(getSuratCol(), s.npsn), {
+            npsn: s.npsn, nama_sekolah: s.nama, jenjang: s.jenjang, status: s.status, kecamatan: s.kecamatan,
+            nomor_surat: nomor, tanggal_surat: '2026-12-09', kepala_sekolah: kepsek, nip_kepsek: nip,
+            link_spreadsheet: link, updated_at: now
+          }, { merge: true });
+        });
+
+        // 2. Sample Items (including cross-school duplicate)
+        const sampleItems = [
+          {
+            s: sPangandaran, kode_rekening: '5.1.02.01.01.0024', kode_kelompok: '1.1.12.01.03.0001',
+            uraian: 'HP Tinta Printer Botol GT52/53 Black', spesifikasi: 'Kapasitas Volume: 90 ml Original',
+            satuan: 'Buah', online1: 165000, screenshot_online1: 'Inaproc https://katalog.inaproc.id/tinta-hp-gt53-black',
+            online2: 140000, screenshot_online2: 'SIPLah Toko Ladang', hps: 160000, harga_disetujui: 155000,
+            status_verifikasi: 'Disetujui', catatan_admin: 'Sesuai standar rata-rata e-Katalog'
+          },
+          {
+            s: sPangandaran, kode_rekening: '5.1.02.01.01.0034', kode_kelompok: '1.1.12.01.03.0011',
+            uraian: 'Sumpitan Olahraga Tradisional', spesifikasi: 'Panjang 175 cm, bungkus kayu pilihan, berat 8 ons, full set paser 10 pcs + target 1',
+            satuan: 'Paket', online1: 750000, screenshot_online1: 'Shopee (belum PPN)',
+            online2: 750000, screenshot_online2: 'SIPLah', hps: 850000, harga_disetujui: 0,
+            status_verifikasi: 'Pending', catatan_admin: ''
+          },
+          {
+            s: sParigi, kode_rekening: '5.1.02.01.01.0024', kode_kelompok: '1.1.12.01.03.0001',
+            uraian: 'HP Tinta Printer Botol GT52/53 Black', spesifikasi: 'Original 90ml untuk HP Ink Tank',
+            satuan: 'Buah', online1: 170000, screenshot_online1: 'SIPLah Blibli',
+            online2: 155000, screenshot_online2: 'Tokopedia Official', hps: 168000, harga_disetujui: 0,
+            status_verifikasi: 'Pending', catatan_admin: ''
+          },
+          {
+            s: sKalipucang, kode_rekening: '5.1.02.01.01.0024', kode_kelompok: '1.1.12.01.03.0001',
+            uraian: 'Kertas HVS A4 70 gsm', spesifikasi: 'Isi 500 lembar/rim, warna putih cerah',
+            satuan: 'Rim', online1: 54000, screenshot_online1: 'SIPLah Eurekabookhouse',
+            online2: 56000, screenshot_online2: 'Inaproc', hps: 58000, harga_disetujui: 55000,
+            status_verifikasi: 'Disetujui', catatan_admin: 'Disetujui sesuai harga wajar'
+          }
+        ];
+
+        sampleItems.forEach(it => {
+          const { s, ...rest } = it;
+          batch.set(doc(getUsulanCol()), {
+            ...rest,
+            npsn: s.npsn, nama_sekolah: s.nama, jenjang: s.jenjang, kecamatan: s.kecamatan,
+            survey1: 0, survey2: 0, survey3: 0, screenshot_hps: '',
+            updated_at: now
+          });
+        });
+
+        await batch.commit();
+        showToast('Data contoh 3 sekolah & 4 item berhasil dimuat');
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal memuat data contoh');
+      }
+    }
+
+    // ==================== TAB 5: EKSPOR 3 SHEET EXCEL & CETAK ====================
+    window.exportRekapExcel = (mode) => {
+      const dataToExport = mode === 'approved'
+        ? usulanList.filter(i => i.status_verifikasi === 'Disetujui')
+        : usulanList;
+
+      if (dataToExport.length === 0) {
+        return showToast(mode === 'approved' ? 'Belum ada item berstatus Disetujui' : 'Data usulan masih kosong');
+      }
+
+      // Sheet 1: Lampiran (Official 2-row merged header)
+      const wsLampiranData = [
+        [`REKAPITULASI USULAN SSH / SBU KABUPATEN PANGANDARAN TAHUN ANGGARAN 2027 (${mode === 'approved' ? 'DISETUJUI' : 'SEMUA'})`],
+        [],
+        ['NO', 'KODE REKENING', 'KODE KELOMPOK BARANG', 'URAIAN', 'SPESIFIKASI', 'SATUAN', 'HARGA BARANG', '', '', '', '', '', '', '', '', 'HARGA DISETUJUI', 'ASAL SEKOLAH', 'NPSN', 'STATUS', 'CATATAN ADMIN'],
+        ['', '', '', '', '', '', 'Survey 1', 'Survey 2', 'Survey 3', 'ONLINE 1', 'SCREENSHOOT', 'ONLINE 2', 'SCREENSHOOT', 'HPS', 'SCREENSHOOT', '', '', '', '', '']
+      ];
+
+      dataToExport.forEach((it, idx) => {
+        wsLampiranData.push([
+          idx + 1, it.kode_rekening || '', it.kode_kelompok || '', it.uraian || '',
+          it.spesifikasi || '', it.satuan || '',
+          it.survey1 || '', it.survey2 || '', it.survey3 || '',
+          it.online1 || '', it.screenshot_online1 || '',
+          it.online2 || '', it.screenshot_online2 || '',
+          it.hps || '', it.screenshot_hps || '',
+          it.harga_disetujui || '', it.nama_sekolah || '', it.npsn || '',
+          it.status_verifikasi || 'Pending', it.catatan_admin || ''
+        ]);
+      });
+
+      const ws1 = XLSX.utils.aoa_to_sheet(wsLampiranData);
+      ws1['!merges'] = [
+        { s: { r: 0, c: 0 }, e: { r: 0, c: 19 } },
+        { s: { r: 2, c: 0 }, e: { r: 3, c: 0 } },
+        { s: { r: 2, c: 1 }, e: { r: 3, c: 1 } },
+        { s: { r: 2, c: 2 }, e: { r: 3, c: 2 } },
+        { s: { r: 2, c: 3 }, e: { r: 3, c: 3 } },
+        { s: { r: 2, c: 4 }, e: { r: 3, c: 4 } },
+        { s: { r: 2, c: 5 }, e: { r: 3, c: 5 } },
+        { s: { r: 2, c: 6 }, e: { r: 2, c: 14 } },
+        { s: { r: 2, c: 15 }, e: { r: 3, c: 15 } },
+        { s: { r: 2, c: 16 }, e: { r: 3, c: 16 } },
+        { s: { r: 2, c: 17 }, e: { r: 3, c: 17 } },
+        { s: { r: 2, c: 18 }, e: { r: 3, c: 18 } },
+        { s: { r: 2, c: 19 }, e: { r: 3, c: 19 } }
+      ];
+
+      // Sheet 2: Rekap_Sekolah (Submitted schools only)
+      const submittedSet = getSubmittedNpsnSet();
+      const wsSekData = [
+        ['NO', 'NPSN', 'NAMA SEKOLAH', 'JENJANG', 'STATUS', 'KECAMATAN', 'NOMOR SURAT', 'TANGGAL SURAT', 'KEPALA SEKOLAH', 'TOTAL ITEM', 'DISETUJUI', 'LINK SPREADSHEET']
+      ];
+      let sIdx = 1;
+      MASTER_SEKOLAH.filter(s => submittedSet.has(s.npsn)).forEach(s => {
+        const itemsSek = usulanList.filter(i => i.npsn === s.npsn);
+        const appSek = itemsSek.filter(i => i.status_verifikasi === 'Disetujui').length;
+        const surat = suratMap.get(s.npsn);
+        wsSekData.push([
+          sIdx++, s.npsn, s.nama, s.jenjang, s.status, s.kecamatan,
+          surat?.nomor_surat || '', surat?.tanggal_surat || '', surat?.kepala_sekolah || '',
+          itemsSek.length, appSek, surat?.link_spreadsheet || ''
+        ]);
+      });
+      const ws2 = XLSX.utils.aoa_to_sheet(wsSekData);
+
+      // Sheet 3: Monitoring_344_Sekolah (All 344 SD & SMP)
+      const wsMonData = [
+        ['NO', 'NPSN', 'NAMA SEKOLAH', 'JENJANG', 'STATUS SEKOLAH', 'KECAMATAN', 'JML SISWA', 'ALAMAT', 'STATUS PENGAJUAN', 'TOTAL ITEM', 'DISETUJUI', 'NOMOR SURAT']
+      ];
+      MASTER_SEKOLAH.forEach((s, idx) => {
+        const isSudah = submittedSet.has(s.npsn);
+        const itemsSek = usulanList.filter(i => i.npsn === s.npsn);
+        const appSek = itemsSek.filter(i => i.status_verifikasi === 'Disetujui').length;
+        const surat = suratMap.get(s.npsn);
+        wsMonData.push([
+          idx + 1, s.npsn, s.nama, s.jenjang, s.status, s.kecamatan, s.siswa, s.alamat,
+          isSudah ? 'Sudah Mengusul' : 'Belum Mengusul', itemsSek.length, appSek, surat?.nomor_surat || ''
+        ]);
+      });
+      const ws3 = XLSX.utils.aoa_to_sheet(wsMonData);
+
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws1, 'Lampiran');
+      XLSX.utils.book_append_sheet(wb, ws2, 'Rekap_Sekolah');
+      XLSX.utils.book_append_sheet(wb, ws3, 'Monitoring_344_Sekolah');
+      XLSX.writeFile(wb, `Rekap_SSH_Pangandaran_2027_${mode === 'approved' ? 'DISETUJUI' : 'SEMUA'}.xlsx`);
+      showToast('File Excel 3 sheet berhasil diunduh');
+    };
+
+    window.printLaporanRekap = () => {
+      const tbody = document.getElementById('print-report-tbody');
+      tbody.innerHTML = usulanList.map((it, idx) => `
+        <tr>
+          <td class="text-center">${idx + 1}</td>
+          <td>${escapeHtml(it.nama_sekolah)}<br/><span style="color:#64748b">${escapeHtml(it.npsn)} • ${escapeHtml(it.kecamatan)}</span></td>
+          <td>${escapeHtml(it.kode_rekening)}</td>
+          <td>${escapeHtml(it.kode_kelompok)}</td>
+          <td><strong>${escapeHtml(it.uraian)}</strong></td>
+          <td>${escapeHtml(it.spesifikasi)}</td>
+          <td class="text-center">${escapeHtml(it.satuan)}</td>
+          <td class="text-right">${it.online1 ? Number(it.online1).toLocaleString('id-ID') : '-'}</td>
+          <td class="text-right">${it.hps ? Number(it.hps).toLocaleString('id-ID') : '-'}</td>
+          <td class="text-right"><strong>${it.harga_disetujui ? Number(it.harga_disetujui).toLocaleString('id-ID') : '-'}</strong></td>
+          <td class="text-center">${escapeHtml(it.status_verifikasi || 'Pending')}</td>
+          <td>${escapeHtml(it.catatan_admin || '')}</td>
+        </tr>
+      `).join('');
+      window.print();
+    };
+
+    // ==================== NAVIGATION & HELPERS ====================
+    const TAB_META = {
+      dashboard: ['Dashboard Ringkasan', 'Monitoring partisipasi 344 sekolah & rekapitulasi real-time Usulan SSH / SBU.'],
+      'input-usulan': ['Input Usulan Sekolah', 'Form input manual barang SSH/SBU, kirim batch ke database kabupaten, & cetak Surat Pengajuan A4.'],
+      master: ['Master Rekap & Verifikasi', 'Verifikasi item lintas sekolah, deteksi duplikat, dan tetapkan Harga Disetujui Kabupaten.'],
+      import: ['Import Excel (.xlsx) dari Sekolah', 'Pilih sekolah dari Master 344 Sekolah lalu unggah Lampiran Excel secara batch.'],
+      sekolah: ['Data 344 Sekolah & Surat Masuk', 'Daftar lengkap 288 SD & 56 SMP se-Kabupaten Pangandaran beserta status pengajuan.'],
+      ekspor: ['Ekspor & Cetak Laporan Kabupaten', 'Unduh Excel 3 sheet (Lampiran, Rekap_Sekolah, Monitoring_344_Sekolah) atau cetak landscape.']
+    };
+
+    window.switchTab = (tabId) => {
+      document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
+      document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.tab === tabId) {
+          btn.classList.add('bg-white/15', 'text-white', 'shadow-sm');
+          btn.classList.remove('text-blue-100/75', 'hover:bg-white/10');
+        } else {
+          btn.classList.remove('bg-white/15', 'text-white', 'shadow-sm');
+          btn.classList.add('text-blue-100/75', 'hover:bg-white/10');
+        }
+      });
+      document.getElementById('header-title').textContent = TAB_META[tabId][0];
+      document.getElementById('header-subtitle').textContent = TAB_META[tabId][1];
+      if (window.innerWidth < 1024) {
+        document.getElementById('sidebar-nav').classList.add('hidden');
+        document.getElementById('sidebar-nav').classList.remove('flex');
+      }
+      lucide.createIcons();
+    };
+
+    window.closeModal = (id) => document.getElementById(id).classList.add('hidden');
+
+    function openConfirm(title, msg, onOk) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-msg').textContent = msg;
+      document.getElementById('confirm-modal').classList.remove('hidden');
+      document.getElementById('confirm-ok-btn').onclick = () => {
+        closeModal('confirm-modal');
+        onOk();
+      };
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      t.classList.remove('hidden');
+      t.classList.add('flex');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { t.classList.add('hidden'); t.classList.remove('flex'); }, 3000);
+    }
+
+    function formatRupiah(val) {
+      const n = Number(val);
+      if (!n || isNaN(n)) return 'Rp 0';
+      return 'Rp ' + n.toLocaleString('id-ID');
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    // Boot
+    document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+      const nav = document.getElementById('sidebar-nav');
+      nav.classList.toggle('hidden');
+      nav.classList.toggle('flex');
+    });
+
+    initStaticUI();
+    switchTab('dashboard');
+    initFirebase();
+  </script>
+</body>
+</html>
